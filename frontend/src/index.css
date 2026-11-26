@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+/* ---------- Design tokens ----------
+   Each --color-X-N becomes Tailwind classes like bg-brand-500, text-brand-700.
+   brand-600 (#3a8418) is the darkest "fresh green" that still gives white text
+   a 4.5:1 contrast ratio (WCAG AA). brand-500 is for decoration only. */
+@theme {
+  --font-sans: "Nunito", ui-rounded, system-ui, "Segoe UI", sans-serif;
+
+  --color-brand-50: #f1fbe9;
+  --color-brand-100: #ddf5c9;
+  --color-brand-200: #bfe9a0;
+  --color-brand-400: #7cc94a;
+  --color-brand-500: #58b52a;
+  --color-brand-600: #3a8418;
+  --color-brand-700: #2e6a12;
+  --color-brand-800: #24530e;
+
+  --color-cream: #fbf8ef;
+  --color-mint: #e8f7ee;
+  --color-ink: #1f2a1c;
+
+  --animate-float: float 4s ease-in-out infinite;
+  --animate-pop: pop 0.35s ease-out;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  @keyframes pop {
+    0% { transform: scale(0.96); opacity: 0.6; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+}
+
+body {
+  @apply bg-cream text-ink font-sans antialiased;
+}
+
+/* Clear keyboard focus ring everywhere (mouse clicks don't show it) */
+:focus-visible {
+  outline: 3px solid #1d6fd6;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ---------- Accessibility modes (toggled on <html> from Profile > Accessibility) ---------- */
+html.a11y-large-text {
+  font-size: 118%; /* every rem-based size scales up */
+}
+
+html.a11y-readable body {
+  letter-spacing: 0.03em;
+  word-spacing: 0.12em;
+  line-height: 1.8;
+}
+
+/* Darker greys and borders = stronger contrast */
+html.a11y-high-contrast {
+  --color-slate-400: #334155;
+  --color-slate-500: #1e293b;
+  --color-slate-600: #0f172a;
+  --color-slate-100: #94a3b8;
+  --color-slate-200: #64748b;
+  --color-brand-600: #24530e;
+}
+
+html.a11y-reduce-motion *,
+html.a11y-reduce-motion *::before,
+html.a11y-reduce-motion *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

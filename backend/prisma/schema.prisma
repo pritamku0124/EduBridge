@@ -1,0 +1,110 @@
+// Prisma schema: the single source of truth for the database structure.
+// After changing this file, run `npm run db:push` (inside backend/) to update the database.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String   @id @default(cuid())
+  name              String
+  email             String   @unique
+  passwordHash      String
+  preferredLanguage String   @default("English")
+  // Formats pre-selected on the "What would you like to understand?" page (JSON array text)
+  preferredOutputs  String   @default("[]")
+  createdAt         DateTime @default(now())
+
+  materials    LearningMaterial[]
+  sessions     LearningSession[]
+  progress     UserProgress?
+  achievements Achievement[]
+  xpEvents     XpEvent[]
+}
+
+model LearningMaterial {
+  id           String   @id @default(cuid())
+  userId       String
+  title        String
+  originalText String
+  fileType     String // "pdf" | "image" | "text"
+  createdAt    DateTime @default(now())
+
+  user     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions LearningSession[]
+
+  @@index([userId])
+}
+
+model LearningSession {
+  id               String   @id @default(cuid())
+  userId           String
+  materialId       String
+  // SQLite has no array type, so these hold JSON text, e.g. '["notes","vocabulary"]'
+  selectedOutputs  String
+  generatedContent String
+  completedSections String  @default("[]")
+  completionStatus String   @default("in_progress") // "in_progress" | "completed"
+  isDemo           Boolean  @default(false) // true when produced without a real AI key
+  createdAt        DateTime @default(now())
+
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  material     LearningMaterial  @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  quizAttempts QuizAttempt[]
+
+  @@index([userId])
+}
+
+model QuizAttempt {
+  id             String   @id @default(cuid())
+  sessionId      String
+  score          Int
+  totalQuestions Int
+  completedAt    DateTime @default(now())
+
+  session LearningSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}
+
+model UserProgress {
+  id               String    @id @default(cuid())
+  userId           String    @unique
+  totalXP          Int       @default(0)
+  currentStreak    Int       @default(0)
+  longestStreak    Int       @default(0)
+  completedLessons Int       @default(0)
+  lastActiveDate   DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Achievement {
+  id              String   @id @default(cuid())
+  userId          String
+  achievementType String
+  unlockedAt      DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, achievementType])
+}
+
+// One row per XP reward. Powers the weekly chart, and the unique rule below
+// stops the same activity from being rewarded twice (no XP farming).
+model XpEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  amount    Int
+  reason    String // e.g. "section_complete", "quiz_complete"
+  refId     String // the thing that earned it, e.g. "<sessionId>:notes"
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, reason, refId])
+  @@index([userId, createdAt])
+}

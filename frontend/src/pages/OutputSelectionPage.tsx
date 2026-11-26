@@ -1,0 +1,160 @@
+// Step 2 — the most important page: "What would you like to understand?"
+// The student picks ANY combination of formats. Only those are sent to the backend for generation.
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { AlertTriangle, FileImage, FileText, Sparkles, Type } from "lucide-react";
+import { Card } from "../components/common/Card";
+import { Button, ButtonLink } from "../components/common/Button";
+import { MascotTip } from "../components/common/Mascot";
+import { Alert, EmptyState, PageHeader } from "../components/common/ui";
+import { OutputCard } from "../components/learning/OutputCard";
+import { GeneratingPanel } from "../components/learning/GeneratingPanel";
+import { useAuth } from "../context/AuthContext";
+import { useLearningDraft } from "../context/LearningDraftContext";
+import { learningService } from "../services/learningService";
+import { errorMessage } from "../services/api";
+import { LANGUAGES, OUTPUT_BY_ID, OUTPUT_OPTIONS } from "../utils/outputs";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
+
+const KIND_ICON = { pdf: FileText, image: FileImage, text: Type };
+
+export default function OutputSelectionPage() {
+  useDocumentTitle("Choose formats");
+  const { user } = useAuth();
+  const { draft, hasSource, toggleOutput, setSelected, setLanguage, resetDraft } = useLearningDraft();
+  const navigate = useNavigate();
+  const [showNoneMessage, setShowNoneMessage] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  const [error, setError] = useState("");
+  const errorRef = useRef<HTMLDivElement>(null);
+
+  // After a failed generation the page comes back scrolled to the top, so bring the
+  // error into view and focus it (screen readers then read it out).
+  useEffect(() => {
+    if (error && !generating) {
+      errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      errorRef.current?.focus();
+    }
+  }, [error, generating]);
+
+  // Pre-select the student's saved favourite formats, once, if nothing is chosen yet
+  const appliedPrefs = useRef(false);
+  useEffect(() => {
+    if (appliedPrefs.current) return;
+    appliedPrefs.current = true;
+    if (draft.selected.length === 0 && user?.preferredOutputs.length) setSelected(user.preferredOutputs);
+    if (user && user.preferredLanguage !== "English" && draft.language === "Hindi") setLanguage(user.preferredLanguage);
+  }, [draft.selected.length, draft.language, user, setSelected, setLanguage]);
+
+  if (!draft.material || !hasSource) {
+    return (
+      <EmptyState
+        title="First, add something to learn"
+        text="Upload a file or paste some text. Then you can choose how you'd like it explained."
+        action={<ButtonLink to="/upload">Add material</ButtonLink>}
+      />
+    );
+  }
+
+  const material = draft.material;
+  const count = draft.selected.length;
+  const translating = draft.selected.includes("translation");
+  const KindIcon = KIND_ICON[material.fileType] ?? FileText;
+
+  async function handleGenerate() {
+    if (count === 0) {
+      setShowNoneMessage(true);
+      return;
+    }
+    setError("");
+    setGenerating(true);
+    try {
+      const { session } = await learningService.generate(material.id, draft.selected, draft.language);
+      resetDraft(); // the session now lives in the Library; start the next material fresh
+      navigate(`/studio/${session.id}`);
+    } catch (err) {
+      setError(errorMessage(err));
+      setGenerating(false);
+    }
+  }
+
+  if (generating) return <GeneratingPanel outputs={draft.selected} />;
+
+  return (
+    <>
+      <PageHeader title="What would you like to understand?" subtitle="Pick one or more formats. We'll create only the ones you choose." />
+
+      <Card className="mb-6 bg-mint py-4">
+        <div className="flex items-center gap-3">
+          <KindIcon className="shrink-0 text-brand-700" aria-hidden />
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-extrabold">{material.title}</p>
+            <p className="text-sm text-slate-700">
+              {material.fileType.toUpperCase()} · {material.charCount.toLocaleString()} characters of text found
+            </p>
+          </div>
+          <ButtonLink to="/upload" variant="ghost" size="sm">Change</ButtonLink>
+        </div>
+        {material.truncated && (
+          <p className="mt-3 flex gap-2 text-sm font-semibold text-amber-900">
+            <AlertTriangle size={18} className="shrink-0" aria-hidden />
+            This material was very long, so only the first part (about 60,000 characters) was kept. Upload one chapter at a time for best results.
+          </p>
+        )}
+        <details className="mt-3">
+          <summary className="cursor-pointer text-sm font-bold text-brand-800">Preview the extracted text</summary>
+          <p className="mt-2 max-h-48 overflow-auto whitespace-pre-line rounded-xl bg-white p-3 text-sm text-slate-700">
+            {material.preview}{material.charCount > material.preview.length ? "…" : ""}
+          </p>
+        </details>
+      </Card>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" role="group" aria-label="Learning formats">
+        {OUTPUT_OPTIONS.map((option) => (
+          <OutputCard
+            key={option.id}
+            option={option}
+            selected={draft.selected.includes(option.id)}
+            onToggle={() => {
+              toggleOutput(option.id);
+              setShowNoneMessage(false);
+            }}
+          />
+        ))}
+      </div>
+
+      {translating && (
+        <Card className="mt-4 animate-pop border-teal-200">
+          <label htmlFor="lang" className="block font-black">Translate into</label>
+          <select
+            id="lang"
+            value={draft.language}
+            onChange={(e) => setLanguage(e.target.value)}
+            className="mt-2 w-full rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-base font-semibold sm:w-72"
+          >
+            {LANGUAGES.map((l) => <option key={l}>{l}</option>)}
+          </select>
+        </Card>
+      )}
+
+      {error && <div ref={errorRef} tabIndex={-1} className="mt-6 outline-none"><Alert>{error} You can try again.</Alert></div>}
+
+      <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="font-bold text-slate-700" aria-live="polite">
+          {count === 0
+            ? "No formats selected yet"
+            : `${count} selected: ${draft.selected.map((id) => OUTPUT_BY_ID[id].title).join(", ")}`}
+        </p>
+        <Button size="lg" className="w-full sm:w-auto" icon={<Sparkles size={20} aria-hidden />} onClick={handleGenerate}>
+          Generate My Learning Experience
+        </Button>
+      </div>
+
+      {showNoneMessage && (
+        <div className="mt-6" role="alert">
+          <MascotTip mood="think">Pick at least one learning format above, and I'll create it for you!</MascotTip>
+        </div>
+      )}
+    </>
+  );
+}

@@ -1,0 +1,19 @@
+{
+  "name": "learnbridge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LearnBridge - Understand Anything. Learn Your Way.",
+  "scripts": {
+    "install:all": "npm install && npm install --prefix backend && npm install --prefix frontend",
+    "env:setup": "node scripts/setup-env.js",
+    "db:setup": "npm run db:push --prefix backend",
+    "seed": "npm run seed --prefix backend",
+    "setup": "npm run install:all && npm run env:setup && npm run db:setup && npm run seed",
+    "dev": "concurrently -n api,web -c green,cyan \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "build": "npm run build --prefix backend && npm run build --prefix frontend",
+    "start": "npm run start --prefix backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

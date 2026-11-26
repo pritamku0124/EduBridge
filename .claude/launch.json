@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "learnbridge",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "D:/project/EduBridge"],
+      "port": 5173
+    },
+    {
+      "name": "learnbridge-prod",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "start", "--prefix", "D:/project/EduBridge"],
+      "port": 4000
+    }
+  ]
+}
