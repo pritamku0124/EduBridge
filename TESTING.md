@@ -4,7 +4,7 @@ What has been tested, how, and what we found. A blank **Result** means the test 
 
 | Area | Status |
 |---|---|
-| A. Automated tests | ✅ 33 pass (`npm test`) |
+| A. Automated tests | ✅ 33 pass (`npm test`), browser test 21/21 (`npm run e2e`), deployment rehearsal 13/13 (`npm run smoke`) |
 | B. Live AI test of the Bridge | ✅ Done 2026-12-08: found 2 problems; 1 fixed in code, 1 for the Bangla reviewer |
 | C. Fluent Bangla review of the demo pack | ⏳ Not done yet |
 | D. Phone: Bangla audio and mobile layout | ⏳ Not done yet |
@@ -22,6 +22,11 @@ Run from the project root: `npm test`. They use a **fake AI**, so they need no i
 - the reading-load maths.
 
 `npm run preflight` checks the demo setup (settings, database, demo account, demo pack, builds).
+
+**Browser test:** `npm run e2e -- <url>` drives headless Chrome or Edge through the before/after check (21 checks). It confirms that the pack stays hidden before step 1, the Quiz stays locked until step 3, and Skip works. It refuses to run if the app is in live AI mode, so it can't spend quota.
+Last run 2026-12-08 against a local production server: 21/21.
+
+**Deployment rehearsal:** a clean clone built and started with Render's exact commands (no `.env`, `PORT=10000`), then `npm run smoke` passed 13/13 (2026-12-08).
 
 ## B. Live AI test of the Bridge (2026-12-08)
 

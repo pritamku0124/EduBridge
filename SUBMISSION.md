@@ -1,12 +1,12 @@
 <!--
   BEFORE SUBMITTING, resolve every "⚠️ TODO" in this file (search for it):
-  1. Results of your real learner trial (run `npm run evidence`), or delete that row and say no trial was run.
+  1. Results of your real learner trial (run `npm run evidence:trial`, see TRIAL_KIT.md), or delete that row and say no trial was run.
   2. Your own contribution vs AI assistance, in your own words (section 8).
   3. Whether the hand-written English demo pack and the sample PDF/image were written by you or with AI.
   4. When the project was started relative to the challenge dates (pre-existing work).
   5. The demo video link, and the live URL if you deploy it.
   6. Remove limitation lines you have since fixed (for example the live Bridge test or the phone audio test).
-  Then delete this comment.
+  Then run `npm run submission-check` until it says "Ready to submit", and delete this comment.
 -->
 
 # EduBridge: understand English textbooks in your own language
@@ -64,19 +64,20 @@ Asha uploads her chapter (PDF, a photo of the page, or pasted text) and chooses 
 
 | | Before (the original, or a generic tool) | With EduBridge | How we know |
 |---|---|---|---|
-| Language of the explanations | English only | Bangla, with English terms in brackets | Measured on live Gemini output for the sample: 71–93% of letters in Bengali script across the explanation sections, up from 0% before our change. Vocabulary is about 50% by design, because the English word and example sentence stay English |
+| Language of the explanations | English only | Bangla, with English terms in brackets | Measured on live Gemini output for the sample: 71–93% of letters in Bengali script across the explanation sections, up from 0% before our change; 94% in the simple Bangla of one live Bridge run. Vocabulary is about 50% by design, because the English word and example sentence stay English |
 | Sentence length | 19.5 words on average, 4 sentences over 25 words | 10 words on average in the prepared Bridge; 13 in one live AI run; 0 over 25 words in both | Prepared pack: the app's "Reading load" panel. Live run: the server's plainness check, Gemini, 2026-12-08 (one run; see [TESTING.md](TESTING.md)) |
 | Copied hard sentences | Our earlier "simple" output copied the source's opening sentence word for word | An automatic check rejects copied or long sentences and asks the AI to rewrite | Automated test on the real earlier output (`npm test`) |
 | Comprehension | ⚠️ TODO before-check average | ⚠️ TODO after-check average | ⚠️ TODO: run the trial in [TRIAL_KIT.md](TRIAL_KIT.md), then `npm run evidence:trial`. Report the real numbers, however small, with the limits below |
 
-**How the check is kept fair:** the learning pack stays hidden until the 'before' answers are saved, and the Quiz (which shares the questions) stays locked until the 'after' answers are saved. So a learner can't see the answers in between. This was tested in a real browser (21 checks).
+**How the check is kept fair:** the learning pack stays hidden until the 'before' answers are saved, and the Quiz (which shares the questions) stays locked until the 'after' answers are saved. So a learner can't see the answers in between. An automated test in a real browser checks this (`npm run e2e`, 21 checks).
 
 **Honest limits of the comprehension check:** the same questions are answered twice, so some gain can come from practice alone.
 A small, voluntary trial without a comparison group is anecdotal evidence, not proof.
 
 ## 6. Accessibility and inclusion
 
-- **Keyboard and screen readers:** every Bridge term is a real button (`aria-expanded`), and meanings appear in a live region that screen readers read out.
+- **Keyboard and screen readers:** every Bridge term is a real button (`aria-expanded`), and meanings appear in a live region, so screen readers can announce them.
+  Keyboard use is shown in the demo; testing with a screen reader is still to be done (see section 9).
   Questions use native radio buttons. There's a skip link and visible focus rings throughout.
 - **The right language is announced:** every section carries the right `lang` attribute. Inside one card the Bangla meaning is marked `bn`
   and the English word is marked `en`, so a screen reader switches pronunciation (WCAG 3.1.2).
@@ -100,7 +101,7 @@ A small, voluntary trial without a comparison group is anecdotal evidence, not p
   A script check catches words in the wrong Indian alphabet (a live test found Tamil letters inside Bangla) and asks for a rewrite.
   The prompts tell the AI to treat the uploaded text as data, never as instructions.
 - **Evidence:** before/after scores are graded by the server and stored once per pack (a database unique rule).
-  `npm run evidence` prints anonymous totals.
+  `npm run evidence:trial` prints the anonymous trial results, learner by learner. Trial accounts are numbered, so no names or emails are collected.
 - **Privacy:** uploaded files are read in memory and discarded; only the extracted text is kept. Passwords are hashed (bcrypt).
   Learners can delete any material or their whole account, check results included.
 - **Cost and scale:** each selected format is one AI request, plus at most one rewrite for the Bridge, Simple and Audio formats.
@@ -113,11 +114,12 @@ A small, voluntary trial without a comparison group is anecdotal evidence, not p
 **AI assistance in building EduBridge.**
 EduBridge was built with substantial help from **Claude Code (Anthropic's AI coding assistant)**, used as a programming mentor.
 In the final stage, Claude Code audited the project against this challenge, then designed and wrote most of the code and documentation for:
-explaining in the learner's language, the plainness check, the offline Bengali pack, the Bridge, the before/after check, and this document.
+explaining in the learner's language, the plainness and script checks, the offline Bengali pack, the Bridge, the before/after check and its fairness lock,
+the automated tests, the trial tools and kit, the deployment setup, and this document.
 The developer reviewed, ran and tested the work. ⚠️ TODO: describe your own contribution and the earlier phases in your own words.
 
 **AI used inside the app.** Google Gemini (default) or Anthropic Claude generates the explanations at runtime.
-Output is labelled, schema-checked and plainness-checked, but **not fact-checked**.
+Output is labelled, schema-checked, plainness-checked and script-checked, but **not fact-checked**.
 
 **AI-generated content shipped with the app.**
 - The **prepared Bengali demo pack** (`backend/src/services/ai/demoPackBengali.ts`) was generated by Gemini, then reviewed and corrected by hand

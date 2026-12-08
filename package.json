@@ -21,7 +21,9 @@
     "trial:accounts": "npm run trial:accounts --prefix backend",
     "trial:delete": "npm run trial:delete --prefix backend",
     "start:hosted": "npm run db:setup && npm run seed && npm start",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "submission-check": "node scripts/submission-check.mjs",
+    "e2e": "node scripts/e2e.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

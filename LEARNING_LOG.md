@@ -795,3 +795,22 @@ A clean clone is the honest test: it only contains what's committed, which is ex
 
 ### How to check Phase 10
 Follow DEPLOY.md, then run `npm run smoke -- <your link>` and expect 13 ✅.
+
+## AccessED improvement — Phase 11 (Claude's part): Video and final submission prep (2026-12-08)
+
+### What we did
+- **`npm run submission-check` (NEW):** the final gate. It lists every `⚠️ TODO` in SUBMISSION.md, broken links between the docs, manual tests without a result, and commits not yet on GitHub. It found 15 open items, all yours to resolve.
+- **Video:** measured the script at about 130 spoken words per minute. It fits: about 147 s of speech in 180 s.
+  **VIDEO_GUIDE.md** covers preparing, recording (Clipchamp), editing, **captions** (upload the transcript to YouTube) and uploading.
+- **Removed an overclaim** from the video: "works with a screen reader" became "built for screen readers", because the NVDA test isn't done yet.
+- **A judge's read-through of SUBMISSION.md** fixed 7 issues: an unreproducible "21 checks" claim, an untested screen-reader claim, stale commands, a missing live figure, and an **incomplete AI-assistance disclosure**.
+- **`npm run e2e -- <url>` (NEW):** the browser test of the fair check is now in the repo, so judges can reproduce it. It finds Chrome or Edge, refuses to run in live AI mode, and deletes its test account. 21/21 pass, and the refusal was tested too.
+
+### Key concepts
+- **Reproducibility:** a claim like "tested, 21 checks" is only evidence if someone else can re-run it. Evidence that lives only on the developer's machine doesn't count.
+- **Disclosure is a living document:** every phase added AI-written work, so the disclosure must grow with it. Under-disclosing is the most serious risk in a competition.
+- **Accessible media:** captions for deaf viewers, and narration that describes the screen for blind viewers.
+- **Test your safety guards:** we started a server in live mode on purpose and confirmed the e2e test refused before spending anything.
+
+### What's left (yours)
+Run `npm run submission-check` and work down its list: the Bangla review, phone and NVDA tests, the trial, pushing to GitHub and deploying (DEPLOY.md), recording (VIDEO_GUIDE.md), and the 11 TODOs.

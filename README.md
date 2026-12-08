@@ -261,6 +261,8 @@ All routes are under `/api`. "✓" means the request needs the header `Authoriza
 | `npm test` | 33 automated tests: plainness and script checks, Bridge merging, demo pack, reading maths. No AI calls |
 | `npm run review-sheet` | Writes `docs/bangla-review.md`, the Bengali demo pack laid out for a fluent reviewer |
 | `npm run preflight` | Demo-day checklist: settings, database, demo account, demo pack, builds. ✅/⚠️/❌ with a fix for each |
+| `npm run e2e -- <url>` | Browser test (headless Chrome/Edge) that the before/after check is fair. The app must be in demo mode |
+| `npm run submission-check` | Lists everything unfinished before submitting (TODOs, links, untested rows, unpushed commits) |
 | `npm run evidence` | Anonymous before/after results for the submission (skips the demo account) |
 | `npm run evidence:all` | The same, including the demo account (for testing) |
 | `npm run trial:accounts` | Creates 6 anonymous trial logins and prints them as cards (see [TRIAL_KIT.md](TRIAL_KIT.md)) |
