@@ -77,3 +77,36 @@ export function plainnessPenalty(r: PlainnessReport): number {
 export function measurable(language: string): boolean {
   return language !== "Chinese" && language !== "Japanese";
 }
+
+// ---------- Script check ----------
+// Found in a live test (Phase 8): a Bangla answer contained a word made of Tamil and Malayalam
+// letters. Indian scripts sit next to each other in Unicode, and a model can slip between them.
+
+/** The Unicode block of each Indian script, by the language names the app offers. */
+const INDIC_BLOCKS: Record<string, [number, number]> = {
+  Hindi: [0x0900, 0x097f], Marathi: [0x0900, 0x097f], Nepali: [0x0900, 0x097f],
+  Bengali: [0x0980, 0x09ff], Assamese: [0x0980, 0x09ff],
+  Punjabi: [0x0a00, 0x0a7f], Gujarati: [0x0a80, 0x0aff], Odia: [0x0b00, 0x0b7f],
+  Tamil: [0x0b80, 0x0bff], Telugu: [0x0c00, 0x0c7f], Kannada: [0x0c80, 0x0cff],
+  Malayalam: [0x0d00, 0x0d7f], Sinhala: [0x0d80, 0x0dff],
+};
+/** All Indian scripts together. */
+const INDIC_RANGE: [number, number] = [0x0900, 0x0dff];
+/** The danda "।" and double danda "॥" live in the Devanagari block but every Indian script uses them. */
+const SHARED_MARKS = new Set([0x0964, 0x0965]);
+
+/**
+ * Words written (partly) in the WRONG Indian script for `language`.
+ * Bangla text may contain English words (Latin letters are fine); it must not contain Tamil letters.
+ * For a language without its own Indian script (English, Spanish...), any Indian letter is wrong.
+ */
+export function wrongScriptWords(text: string, language: string): string[] {
+  const own = INDIC_BLOCKS[language];
+  const wrong = (cp: number) =>
+    cp >= INDIC_RANGE[0] && cp <= INDIC_RANGE[1] && !SHARED_MARKS.has(cp) && !(own && cp >= own[0] && cp <= own[1]);
+  const found = new Set<string>();
+  for (const word of text.split(/[\s"',.:;!?()[\]{}]+/)) {
+    if ([...word].some((c) => wrong(c.codePointAt(0)!))) found.add(word);
+  }
+  return [...found];
+}

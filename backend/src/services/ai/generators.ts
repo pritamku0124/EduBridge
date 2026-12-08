@@ -6,8 +6,10 @@ import { TASKS } from "./prompts";
 import type { z } from "zod";
 import { bridgeAiSchema, OUTPUT_SCHEMAS, type OutputData } from "./schemas";
 import { splitParagraphs } from "../../utils/text";
+import type { Effort } from "./shared";
 import {
-  LONG_SENTENCE_WORDS, MAX_AVG_SENTENCE_WORDS, measurable, measurePlainness, plainnessPenalty,
+  LONG_SENTENCE_WORDS, MAX_AVG_SENTENCE_WORDS, measurable, measurePlainness, plainnessPenalty, wrongScriptWords,
+  type PlainnessReport,
 } from "../../utils/readability";
 
 /** Translation output is long, so we translate at most this many characters and say so. */
@@ -30,46 +32,74 @@ function simpleText(d: OutputData["simple"]): string {
   return [d.overview, ...d.steps.map((s) => s.explanation), d.summary].join("\n");
 }
 
+/** What we check on an AI answer, and how bad it is (lower penalty = better). */
+interface Review {
+  plain: PlainnessReport | null; // null when this format or language isn't measured
+  wrongScript: string[];
+  ok: boolean;
+  penalty: number;
+}
+
+function review<T>(d: T, source: SourceDoc, o: Options, toText?: (d: T) => string): Review {
+  const plain = toText && measurable(o.language) ? measurePlainness(toText(d), source.text) : null;
+  // A word in another script is fine if the learner's own material contains it (e.g. a Hindi chapter).
+  const wrongScript = wrongScriptWords(JSON.stringify(d), o.language).filter((w) => !source.text.includes(w));
+  const ok = (!plain || plain.ok) && wrongScript.length === 0;
+  return { plain, wrongScript, ok, penalty: (plain ? plainnessPenalty(plain) : 0) + wrongScript.length * 10 };
+}
+
+function describe(r: Review): string {
+  const parts = r.plain ? [`avg ${r.plain.avgSentenceWords} words, ${r.plain.longSentences} long, ${r.plain.copiedSentences.length} copied`] : [];
+  if (r.wrongScript.length) parts.push(`${r.wrongScript.length} word(s) in the wrong script`);
+  return parts.join(", ") || "ok";
+}
+
+function feedbackFor(r: Review, language: string): string {
+  const lines = ["", "Your previous attempt had problems:"];
+  if (r.plain && !r.plain.ok) {
+    lines.push(`- Average sentence length was ${r.plain.avgSentenceWords} words; keep it under ${MAX_AVG_SENTENCE_WORDS}.`);
+    if (r.plain.longSentences) lines.push(`- ${r.plain.longSentences} sentences were over ${LONG_SENTENCE_WORDS} words. Split them.`);
+    for (const s of r.plain.copiedSentences.slice(0, 3)) lines.push(`- This sentence copies the source; say it in simpler words instead: "${s}"`);
+  }
+  if (r.wrongScript.length) {
+    lines.push(`- These words mix in letters from another alphabet. Write them in normal ${language} script, or as the English word: ${r.wrongScript.slice(0, 5).map((w) => `"${w}"`).join(", ")}`);
+  }
+  return lines.join("\n");
+}
+
 /**
- * Guardrail: the prompt ASKS for plain language; this CHECKS it.
- * If the first answer has long sentences or copies the source, we ask once more with specific
- * feedback, then keep whichever attempt is plainer. A failed retry never loses the first answer.
+ * Guardrails: the prompt ASKS for plain text in the right script; this CHECKS it.
+ * - Every format: no words in the wrong alphabet (e.g. Tamil letters inside Bangla).
+ * - Formats with `toText` (Bridge, Simple, Audio): short sentences, nothing copied from the source.
+ * If the first answer fails, we ask once more with specific feedback, then keep whichever attempt
+ * is better. A failed retry never loses the first answer.
  */
-async function generatePlain<S extends z.ZodType>(
+async function generateChecked<S extends z.ZodType>(
   kind: string,
   schema: S,
   task: string,
   source: SourceDoc,
   o: Options,
-  toText: (d: z.infer<S>) => string,
+  toText?: (d: z.infer<S>) => string,
+  effort?: Effort,
 ): Promise<z.infer<S>> {
-  const first = await ai(o)(schema, task, source);
-  if (!measurable(o.language)) return first;
-
-  const r1 = measurePlainness(toText(first), source.text);
+  const first = await ai(o)(schema, task, source, effort);
+  const r1 = review(first, source, o, toText);
   if (r1.ok) return first;
-  console.log(`Plainness check failed for ${kind} (avg ${r1.avgSentenceWords} words, ${r1.longSentences} long, ${r1.copiedSentences.length} copied) - asking for a rewrite`);
-
-  const feedback = [
-    "",
-    "Your previous attempt was not plain enough:",
-    `- Average sentence length was ${r1.avgSentenceWords} words; keep it under ${MAX_AVG_SENTENCE_WORDS}.`,
-    r1.longSentences ? `- ${r1.longSentences} sentences were over ${LONG_SENTENCE_WORDS} words. Split them.` : "",
-    ...r1.copiedSentences.slice(0, 3).map((s) => `- This sentence copies the source; say it in simpler words instead: "${s}"`),
-  ].filter(Boolean).join("\n");
+  console.log(`Check failed for ${kind} (${describe(r1)}) - asking for a rewrite`);
 
   try {
-    const second = await ai(o)(schema, task + feedback, source);
-    const r2 = measurePlainness(toText(second), source.text);
-    console.log(`Rewrite of ${kind}: avg ${r2.avgSentenceWords} words, ${r2.longSentences} long, ${r2.copiedSentences.length} copied`);
-    return plainnessPenalty(r2) <= plainnessPenalty(r1) ? second : first;
+    const second = await ai(o)(schema, task + feedbackFor(r1, o.language), source, effort);
+    const r2 = review(second, source, o, toText);
+    console.log(`Rewrite of ${kind}: ${describe(r2)}`);
+    return r2.penalty <= r1.penalty ? second : first;
   } catch {
     return first; // the AI was busy: the first answer is still useful
   }
 }
 
 export async function generateSimpleExplanation(source: SourceDoc, o: Options): Promise<OutputData["simple"]> {
-  return generatePlain("simple", OUTPUT_SCHEMAS.simple, TASKS.simple(o), source, o, simpleText);
+  return generateChecked("simple", OUTPUT_SCHEMAS.simple, TASKS.simple(o), source, o, simpleText);
 }
 
 /** The Bridge covers at most this much text (about 3-4 textbook pages), and says so. */
@@ -94,9 +124,9 @@ export async function generateBridge(source: SourceDoc, o: Options): Promise<Out
   if (paragraphs.length === 0) throw new AiError("There isn't enough text to build a Bridge.", false);
 
   const numbered: SourceDoc = { title: source.title, text: paragraphs.map((p, i) => `[${i + 1}] ${p}`).join("\n\n") };
-  const ai = await generatePlain("bridge", bridgeAiSchema, TASKS.bridge(o), numbered, o, (d) => d.paragraphs.map((p) => p.plain).join("\n"));
+  const answer = await generateChecked("bridge", bridgeAiSchema, TASKS.bridge(o), numbered, o, (d) => d.paragraphs.map((p) => p.plain).join("\n"));
 
-  const byIndex = new Map(ai.paragraphs.map((p) => [p.index, p]));
+  const byIndex = new Map(answer.paragraphs.map((p) => [p.index, p]));
   const result = paragraphs.map((original, i) => {
     const answer = byIndex.get(i + 1);
     const lower = original.toLowerCase();
@@ -121,19 +151,19 @@ export async function generateBridge(source: SourceDoc, o: Options): Promise<Out
 }
 
 export async function generateNotes(source: SourceDoc, o: Options): Promise<OutputData["notes"]> {
-  return ai(o)(OUTPUT_SCHEMAS.notes, TASKS.notes(o), source);
+  return generateChecked("notes", OUTPUT_SCHEMAS.notes, TASKS.notes(o), source, o);
 }
 
 export async function generateAudioScript(source: SourceDoc, o: Options): Promise<OutputData["audio"]> {
-  return generatePlain("audio", OUTPUT_SCHEMAS.audio, TASKS.audio(o), source, o, (d) => d.script);
+  return generateChecked("audio", OUTPUT_SCHEMAS.audio, TASKS.audio(o), source, o, (d) => d.script);
 }
 
 export async function generateExamples(source: SourceDoc, o: Options): Promise<OutputData["examples"]> {
-  return ai(o)(OUTPUT_SCHEMAS.examples, TASKS.examples(o), source);
+  return generateChecked("examples", OUTPUT_SCHEMAS.examples, TASKS.examples(o), source, o);
 }
 
 export async function generateQuiz(source: SourceDoc, o: Options): Promise<OutputData["quiz"]> {
-  const result = await ai(o)(OUTPUT_SCHEMAS.quiz, TASKS.quiz(o), source);
+  const result = await generateChecked("quiz", OUTPUT_SCHEMAS.quiz, TASKS.quiz(o), source, o);
   // Double-check what the schema can't express: 4 options and a valid answer index
   const questions = result.questions.filter(
     (q) => q.options.length === 4 && Number.isInteger(q.correctIndex) && q.correctIndex >= 0 && q.correctIndex < 4,
@@ -143,14 +173,14 @@ export async function generateQuiz(source: SourceDoc, o: Options): Promise<Outpu
 }
 
 export async function generateVocabulary(source: SourceDoc, o: Options): Promise<OutputData["vocabulary"]> {
-  return ai(o)(OUTPUT_SCHEMAS.vocabulary, TASKS.vocabulary(o), source);
+  return generateChecked("vocabulary", OUTPUT_SCHEMAS.vocabulary, TASKS.vocabulary(o), source, o);
 }
 
 export async function generateTranslation(source: SourceDoc, o: Options): Promise<OutputData["translation"]> {
   const tooLong = source.text.length > TRANSLATION_CHAR_LIMIT;
   const part = tooLong ? { ...source, text: source.text.slice(0, TRANSLATION_CHAR_LIMIT) } : source;
   // Translation needs little reasoning, so low effort keeps it fast and leaves room for long output
-  const result = await ai(o)(OUTPUT_SCHEMAS.translation, TASKS.translation(o), part, "low");
+  const result = await generateChecked("translation", OUTPUT_SCHEMAS.translation, TASKS.translation(o), part, o, undefined, "low");
   if (tooLong) {
     const extra = `Only the first ${TRANSLATION_CHAR_LIMIT.toLocaleString()} characters were translated.`;
     result.note = result.note ? `${result.note} ${extra}` : extra;

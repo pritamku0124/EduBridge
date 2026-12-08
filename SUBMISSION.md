@@ -65,7 +65,7 @@ Asha uploads her chapter (PDF, a photo of the page, or pasted text) and chooses 
 | | Before (the original, or a generic tool) | With EduBridge | How we know |
 |---|---|---|---|
 | Language of the explanations | English only | Bangla, with English terms in brackets | Measured on live Gemini output for the sample: 71–93% of letters in Bengali script across the explanation sections, up from 0% before our change. Vocabulary is about 50% by design, because the English word and example sentence stay English |
-| Sentence length | 19.5 words on average, 4 sentences over 25 words | 10 words on average, 0 over 25 words | Computed by the app's "Reading load" panel on the prepared Bengali Bridge for the sample (not yet on a live AI run) |
+| Sentence length | 19.5 words on average, 4 sentences over 25 words | 10 words on average in the prepared Bridge; 13 in one live AI run; 0 over 25 words in both | Prepared pack: the app's "Reading load" panel. Live run: the server's plainness check, Gemini, 2026-12-08 (one run; see [TESTING.md](TESTING.md)) |
 | Copied hard sentences | Our earlier "simple" output copied the source's opening sentence word for word | An automatic check rejects copied or long sentences and asks the AI to rewrite | Automated test on the real earlier output (`npm test`) |
 | Comprehension | ⚠️ TODO before-check average | ⚠️ TODO after-check average | ⚠️ TODO: `npm run evidence` from a trial with N learners. Report the real numbers, however small, with the limits below |
 
@@ -95,6 +95,7 @@ A small, voluntary trial without a comparison group is anecdotal evidence, not p
   The learner's original words therefore come from their own file and can never be altered by the AI.
   A highlighted term is kept only if it really appears in its paragraph.
 - **Guardrails, not just prompts:** a plainness check (sentence length, phrases of 8+ words copied from the source) triggers one rewrite.
+  A script check catches words in the wrong Indian alphabet (a live test found Tamil letters inside Bangla) and asks for a rewrite.
   The prompts tell the AI to treat the uploaded text as data, never as instructions.
 - **Evidence:** before/after scores are graded by the server and stored once per pack (a database unique rule).
   `npm run evidence` prints anonymous totals.
@@ -156,7 +157,7 @@ The learning log ([LEARNING_LOG.md](LEARNING_LOG.md)) records the build phase by
 - **It needs the internet and an AI key for new material.** Gemini's free daily quota is small: it ran out during our own testing after about 40 requests.
   A pack with all 8 formats uses 8–11 requests; the recommended Bridge + Quiz pack uses 2–3. Offline, only the built-in sample works (Bengali and English).
 - **AI can be wrong.** There is no fact-checking. The "from your material" label on examples is reported by the AI itself; in our review one was wrong.
-- **The Bridge prompt is not yet tested live:** only with a fake AI in automated tests and with the prepared pack, because our quota ran out. ⚠️ TODO: remove once tested.
+- **The Bridge was tested live only once** (2026-12-08, see [TESTING.md](TESTING.md)). It found a word in the wrong script, now caught automatically, and a mistranslated term that only a fluent reader could catch.
 - **Photos are read in English only** (Tesseract English data), so a photo of a Bangla page can't be read yet.
 - **Read-aloud depends on the device's voices.** Many Windows PCs have no Bangla voice; Android phones usually do. ⚠️ TODO: confirm on your phone.
 - **The reading measures are rough.** Flesch is English-only, and word counts aren't directly comparable across languages. The plainness check is skipped for Chinese and Japanese.

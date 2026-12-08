@@ -42,3 +42,23 @@ test("languages without spaces between words are not measured", () => {
   assert.equal(measurable("Chinese"), false);
   assert.equal(measurable("Bengali"), true);
 });
+
+// ---------- Script check (bug found in the Phase 8 live test) ----------
+import { wrongScriptWords } from "../src/utils/readability";
+
+// The exact meaning Gemini gave for "ADC" in the live Bengali Bridge: one word is Tamil + Malayalam.
+const LIVE_ADC = "যে যন্ত্র தொடര്‍ച്ച ভোল্টেজকে প্রসেসরের বোঝার উপযোগী সংখ্যায় বদলে দেয়।";
+
+test("script check: catches the Tamil/Malayalam word from the live Bengali output", () => {
+  assert.deepEqual(wrongScriptWords(LIVE_ADC, "Bengali"), ["தொடര്‍ച്ച"]);
+});
+
+test("script check: Bangla with English terms and dandas is fine", () => {
+  assert.deepEqual(wrongScriptWords("একটি মাইক্রোকন্ট্রোলার (microcontroller) হলো ছোট চিপ। এটি সস্তা॥", "Bengali"), []);
+});
+
+test("script check: Hindi letters are wrong in Bengali but right in Hindi; English allows none", () => {
+  assert.deepEqual(wrongScriptWords("এটি चिप", "Bengali"), ["चिप"]);
+  assert.deepEqual(wrongScriptWords("यह चिप है।", "Hindi"), []);
+  assert.deepEqual(wrongScriptWords("A chip চিপ", "English"), ["চিপ"]);
+});

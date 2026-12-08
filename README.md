@@ -254,7 +254,8 @@ All routes are under `/api`. "✓" means the request needs the header `Authoriza
 | `npm run build` | Production build of both |
 | `npm start` | Run the production build on port 4000 |
 | `npm run seed` | (Re)create the demo account and sample material if missing |
-| `npm test` | 26 automated tests: plainness guardrail, Bridge merging, demo pack, reading maths. No AI calls |
+| `npm test` | 33 automated tests: plainness and script checks, Bridge merging, demo pack, reading maths. No AI calls |
+| `npm run review-sheet` | Writes `docs/bangla-review.md`, the Bengali demo pack laid out for a fluent reviewer |
 | `npm run preflight` | Demo-day checklist: settings, database, demo account, demo pack, builds. ✅/⚠️/❌ with a fix for each |
 | `npm run evidence` | Anonymous before/after results for the submission (skips the demo account) |
 | `npm run evidence:all` | The same, including the demo account (for testing) |

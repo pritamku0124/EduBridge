@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "fs";
 import path from "path";
-import { generateBridge, generateSimpleExplanation, type Options } from "../src/services/ai/generators";
+import { generateBridge, generateNotes, generateSimpleExplanation, type Options } from "../src/services/ai/generators";
 import { AiError } from "../src/services/ai/shared";
 import { splitParagraphs } from "../src/utils/text";
 
@@ -92,4 +92,31 @@ test("bridge: a mostly empty answer is a clear, retryable error", async () => {
     assert.equal(err.retryable, true);
     return true;
   });
+});
+
+// ---------- Script check on every format ----------
+test("script check: a Bridge with a wrong-script word is rewritten, naming the word", async () => {
+  const bad = { paragraphs: ORIGINALS.map((_, i) => entry(i + 1, { plain: i === 2 ? "যে যন্ত্র தொடര്‍ച്ച ভোল্টেজ বদলায়।" : "এটি একটি চিপ।" })) };
+  const good = { paragraphs: ORIGINALS.map((_, i) => entry(i + 1, { plain: "এটি একটি চিপ।" })) };
+  const ai = fakeAi(() => bad, () => good);
+  const out = await generateBridge(SOURCE, { language: "Bengali", generate: ai.generate });
+  assert.equal(ai.calls.length, 2);
+  assert.match(ai.calls[1].task, /another alphabet.*தொடര്‍ച്ച/);
+  assert.equal(out.paragraphs[2].plain, "এটি একটি চিপ।");
+});
+
+test("script check: formats without a plainness check (Notes) are checked too", async () => {
+  const notes = (word: string) => ({ title: "t", sections: [{ heading: "h", points: [`এটি ${word}`] }], keyTakeaways: [] });
+  const ai = fakeAi(() => notes("चिप"), () => notes("চিপ"));
+  const out = await generateNotes(SOURCE, { language: "Bengali", generate: ai.generate });
+  assert.equal(ai.calls.length, 2);
+  assert.deepEqual(out, notes("চিপ"));
+});
+
+test("script check: a word quoted from the learner's own material is allowed", async () => {
+  const hindiSource = { title: "t", text: "यह एक चिप है। It runs one job." };
+  const notes = { title: "t", sections: [{ heading: "h", points: ["এটি চিপ (चिप)।"] }], keyTakeaways: [] };
+  const ai = fakeAi(() => notes);
+  await generateNotes(hindiSource, { language: "Bengali", generate: ai.generate });
+  assert.equal(ai.calls.length, 1);
 });

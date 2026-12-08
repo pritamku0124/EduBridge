@@ -706,3 +706,33 @@ Also, six phases of work existed only as uncommitted changes: one mistake could 
 
 ### What to learn next
 Phase 8: checks on real devices and with real readers (phone audio, a Bangla review, a screen reader, the live Bridge once the quota resets).
+
+## AccessED improvement — Phase 8: Checks with real AI, real devices and real readers (2026-12-08)
+
+### Why
+Automated tests check our code with a fake AI. They can't tell us whether the real AI writes good Bangla, whether a phone can read it aloud, or whether a screen reader user can follow the Bridge.
+
+### What we did (Claude's part)
+- **One live Bridge run** on the sample (1 Gemini request, 14 s). The numbers looked great: 94% Bengali script, 13 words per sentence, nothing copied.
+  **Reading the output found two problems the numbers missed:**
+  1. A word made of **Tamil and Malayalam letters** inside a Bengali sentence (the meaning of "ADC").
+  2. "GPIO" translated as "generalized" instead of "general-purpose".
+- **Script check (NEW):** `wrongScriptWords()` in `readability.ts` flags any word containing letters from the wrong Indian alphabet.
+  The guardrail became `generateChecked()` and now runs on **every** format, not just three. A failed check triggers one rewrite that names the bad word.
+- **6 new tests (33 in total)**, including the exact live sentence, and a check that the demo pack is clean.
+- **`npm run review-sheet` (NEW):** turns the demo pack into `docs/bangla-review.md`, 77 items with English beside Bangla and OK/Needs change boxes, so a reviewer never reads code.
+- **`TESTING.md` (NEW):** the live result, plus step-by-step checklists for the phone (D) and NVDA (E). Result columns are left blank until someone actually does the test.
+
+### Key concepts
+- **Numbers aren't enough; read the output.** Every metric passed, yet a learner would have seen garbled letters. Metrics find *known* problems; reading finds new ones. Then you turn the new problem into a metric (the script check) so it's caught automatically next time.
+- **Unicode blocks:** each script has its own range of code points (Bengali U+0980–U+09FF, Tamil U+0B80–U+0BFF…). The danda "।" lives in the Devanagari block but every Indian script uses it, so the check must allow it. Our first count wrongly flagged 23 dandas as "Devanagari".
+- **Escapes through layers:** `"\n"` written in a shell heredoc, then Python, then TypeScript turned into a real line break and broke the code. The compiler caught it; the Edit tool writes text exactly, so it's safer for such edits.
+- **Some checks need people:** a factual mistranslation (GPIO) can't be caught by code. That's why the fluent review matters.
+
+### How to check Phase 8
+1. `npm test` → `pass 33`. The lines "Check failed for bridge (… wrong script)" are expected: tests feed it a bad answer on purpose.
+2. `npm run review-sheet` → writes `docs/bangla-review.md`. Open it in VS Code's Markdown preview (Ctrl+Shift+V).
+3. Do TESTING.md sections C, D and E, and fill in the Result columns.
+
+### What to learn next
+Phase 9: a small learner trial, the evidence that matters most to judges.

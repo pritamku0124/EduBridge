@@ -9,6 +9,7 @@ import { demoExplainLanguage, generateDemoSection } from "../src/services/ai/dem
 import { OUTPUT_SCHEMAS } from "../src/services/ai/schemas";
 import { OUTPUT_TYPES } from "../src/utils/constants";
 import { splitParagraphs } from "../src/utils/text";
+import { wrongScriptWords } from "../src/utils/readability";
 
 const TEXT = fs.readFileSync(path.resolve(__dirname, "../../samples/microcontrollers.txt"), "utf8");
 const SAMPLE = { title: "Microcontrollers", text: TEXT };
@@ -52,4 +53,8 @@ test("demo mode: Bengali sample is labelled Bengali; other languages honestly fa
 test("demo mode: the English sample has no Bridge (it needs the AI)", () => {
   assert.equal(generateDemoSection("bridge", SAMPLE, "English").status, "unavailable");
   assert.equal(generateDemoSection("bridge", SAMPLE, "Bengali").status, "ready");
+});
+
+test("the pack has no words in the wrong script (e.g. Tamil letters inside Bangla)", () => {
+  assert.deepEqual(wrongScriptWords(JSON.stringify(SAMPLE_PACK_BENGALI), "Bengali"), []);
 });

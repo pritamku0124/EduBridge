@@ -13,7 +13,8 @@
     "evidence": "tsx scripts/evidence.ts",
     "evidence:all": "tsx scripts/evidence.ts --include-demo-account",
     "test": "tsx --test tests/*.test.ts ../frontend/tests/*.test.ts",
-    "preflight": "tsx scripts/preflight.ts"
+    "preflight": "tsx scripts/preflight.ts",
+    "review-sheet": "tsx scripts/review-sheet.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
