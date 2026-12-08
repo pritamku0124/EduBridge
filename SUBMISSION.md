@@ -166,11 +166,13 @@ The learning log ([LEARNING_LOG.md](LEARNING_LOG.md)) records the build phase by
 - **The before/after check** has a practice effect, a small voluntary sample and no comparison group (see section 5).
 - **Size limits:** the Bridge covers the first ~8,000 characters, translation the first ~10,000, and uploads up to ~60,000 (the learner is told).
 - **Not formally audited for accessibility.** We followed WCAG practices and checked the markup automatically, but haven't tested with real screen-reader users. We don't claim WCAG compliance.
-- **It runs as a local server** (laptop, or a phone on the same Wi-Fi). ⚠️ TODO: update if you deploy it.
+- **The public demo link runs in demo mode on a free server** (prepared content, no live AI). It sleeps when idle, so the first visit can take up to a minute, and accounts made there are wiped on restart. Live AI needs your own key and a local install. ⚠️ TODO: keep this once the link works (see [DEPLOY.md](DEPLOY.md)); before that, say it runs as a local server.
 - **Quiz answers are sent to the browser** for instant feedback. That's fine for practice, but unsuitable for graded tests.
 - **On Gemini's free tier, Google may use requests to improve its products.** Learners should not upload private documents.
 
 ## 10. Try it
 
-See [README.md](README.md) → Quick start. Demo login: `demo@edubridge.test` / `edubridge-demo-2026` (synthetic).
+**Live demo:** ⚠️ TODO: paste your Render link here after `npm run smoke` passes (see [DEPLOY.md](DEPLOY.md)). The first visit may take up to a minute while the free server wakes up.
+
+To run it yourself, see [README.md](README.md) → Quick start. Demo login: `demo@edubridge.test` / `edubridge-demo-2026` (synthetic).
 For the walkthrough we show in the video, see [DEMO_SCRIPT.md](DEMO_SCRIPT.md).

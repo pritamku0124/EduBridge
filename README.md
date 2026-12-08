@@ -101,6 +101,10 @@ Set `ANTHROPIC_API_KEY="sk-ant-…"` and `AI_PROVIDER="claude"` in `backend/.env
 
 > Stop `npm run dev` (Ctrl+C) before `npm run build`. On Windows the running server locks Prisma's files, and the build fails with `EPERM`.
 
+## Public demo link
+
+To put a demo-mode copy online for judges (free, on Render), follow [DEPLOY.md](DEPLOY.md). `npm run smoke -- <link>` then checks it end to end.
+
 ## Open it on your phone (same Wi-Fi)
 
 1. Find your laptop's Wi-Fi address: run `ipconfig` and look for **IPv4 Address** under "Wireless LAN adapter Wi-Fi" (e.g. `192.168.1.6`). Vite also prints it as `Network:` when `npm run dev` starts.
@@ -274,6 +278,7 @@ All routes are under `/api`. "✓" means the request needs the header `Authoriza
 | `AI_PROVIDER` | `gemini` or `claude` |
 | `GEMINI_API_KEY` / `GEMINI_MODEL` | Gemini key and model (default `gemini-3.5-flash-lite`) |
 | `ANTHROPIC_API_KEY` / `AI_MODEL` / `AI_EFFORT` | Claude key, model (default `claude-opus-5-5`) and effort |
+| `TRUST_PROXY` | `1` when hosted behind a proxy (Render), so each visitor's real address is used for rate limits. Keep `0` on a laptop |
 | `FORCE_DEMO_MODE` | `true` = never call the AI, even with a key. Use it for a public demo link so strangers can't use up your quota |
 
 ## Troubleshooting

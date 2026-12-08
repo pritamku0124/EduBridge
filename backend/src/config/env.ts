@@ -70,7 +70,7 @@ export function aiEnabled(): boolean {
 /** Explains the AI mode in logs and /api/health, so a missing key is easy to diagnose. Never includes the key. */
 export function aiStatusNote(): string {
   const { provider, keyName, key } = activeAi();
-  if (env.forceDemo) return "FORCE_DEMO_MODE is on in backend/.env, so demo mode is on and no AI quota is used.";
+  if (env.forceDemo) return "FORCE_DEMO_MODE is on (in backend/.env or the host's settings), so demo mode is on and no AI quota is used.";
   if (!key) return `${keyName} is empty in backend/.env (check the file is saved), so demo mode is on.`;
   // Google keys come in two formats: older "AIza…" and newer "AQ.…". Claude keys start with "sk-ant-".
   const prefixes = provider === "gemini" ? ["AIza", "AQ."] : ["sk-ant-"];

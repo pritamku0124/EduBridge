@@ -767,3 +767,31 @@ Judges' first question is "does it help a real learner?". A small trial answers 
 
 ### What to learn next
 Run the trial. Then Phase 10: a live link judges can open.
+
+## AccessED improvement — Phase 10: Getting ready for a public demo link (2026-12-08)
+
+### Why
+Judges can't run your laptop. A link they can open in 10 seconds is worth far more than install instructions. But a public link is a different world: a proxy in front, many people sharing one demo login, strangers, and a disk that gets wiped.
+
+### What we found and fixed
+- **Rate limits behind a proxy:** on Render, every visitor arrives through Render's proxy, so Express would see one address for everyone and the limits would be shared.
+  The new `TRUST_PROXY=1` setting tells Express to read the real address from the proxy's `X-Forwarded-For` header. It stays off on a laptop, where trusting it would let anyone fake their address.
+- **The shared demo login would lock out judges:** the login limit counted successful logins too, so the 11th judge in 15 minutes would have been blocked.
+  Now only failed attempts count, keyed by email and address together.
+- **Anyone could delete the demo account**, since its password is in the docs. It now returns 403.
+- **Port:** hosts set `PORT`; we use `API_PORT` first, then `PORT`.
+- **Hosting files:** `render.yaml` (the Blueprint), `.node-version`, `npm run start:hosted` (database, then demo account, then server, because free disks are wiped), and `npm run smoke -- <url>` (13 checks of a running copy).
+
+### Deployment rehearsal
+We cloned the repo into an empty folder and ran Render's exact build and start commands, with no `.env`, `PORT=10000` and a fresh database. Then the smoke test passed 13/13.
+A clean clone is the honest test: it only contains what's committed, which is exactly what Render gets.
+
+### Key concepts
+- **Reverse proxy:** a server in front of yours that receives visitors' requests and passes them on. Your app sees the proxy's address unless you trust its forwarded header.
+- **Ephemeral disk:** the free server's files vanish on restart, so a SQLite database there is a scratchpad. That's fine for a demo, but not for real users.
+- **Infrastructure as code:** `render.yaml` describes the service in the repo, so the setup is repeatable and reviewable, not a list of clicks.
+- **Smoke test:** a quick end-to-end check that the most important paths work. You run it after every deploy.
+- **`npm audit`:** it lists known vulnerabilities. Judge them by where they are (here, a build-time tool) before forcing upgrades.
+
+### How to check Phase 10
+Follow DEPLOY.md, then run `npm run smoke -- <your link>` and expect 13 ✅.
