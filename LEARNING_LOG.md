@@ -736,3 +736,34 @@ Automated tests check our code with a fake AI. They can't tell us whether the re
 
 ### What to learn next
 Phase 9: a small learner trial, the evidence that matters most to judges.
+
+## AccessED improvement — Phase 9: Preparing a fair learner trial (2026-12-08)
+
+### Why
+Judges' first question is "does it help a real learner?". A small trial answers it, but only if it is **fair** (the numbers mean what they claim), **private** (minors' data) and **clean** (no test data mixed in).
+
+### What we found and fixed (Claude's part)
+- **A fairness hole:** the whole learning pack was visible below the "before" check, and the **Quiz showed the same 3 questions with instant answers**.
+  A student could read the Bangla first (inflating "before"), or do the quiz in between (inflating "after").
+  **Fix:** the pack stays hidden until step 1 is saved, and the Quiz stays locked until step 3. A "Skip the check" button keeps anyone from getting stuck.
+  `ComprehensionCheck` reports its step to the studio page through `onPhaseChange`.
+- **Tested in a real browser:** a Node script drove headless Chrome over the DevTools protocol, with no new dependencies. 21/21 checks passed: hidden, unlocks live, quiz locked, skip remembered, no JavaScript errors.
+- **Anonymous trial accounts:** `npm run trial:accounts` creates `trial01–06@trial.invalid` and prints login cards. `npm run trial:delete` removes them and all their data.
+- **Clean evidence:** `npm run evidence:trial` counts only trial accounts and lists every learner (A, B, C…), not just averages.
+  In testing it showed 2 learners where the unfiltered report showed 4. That is the contamination it prevents.
+- **`TRIAL_KIT.md`:** permission and consent (student, Bangla draft, parent), a minute-by-minute session script, facilitator rules, 3 interview questions, an observation sheet and a reporting template.
+
+### Key concepts
+- **Validity:** a measurement is only useful if nothing else can explain the result. Seeing the answers between "before" and "after" would explain any gain, so we removed that path.
+- **Lifting state up:** a parent component needs to know something a child loaded, so the child reports it with a callback prop (`onPhaseChange`).
+- **Browser automation:** Chrome can be controlled through its DevTools protocol (`--remote-debugging-port`): open pages, run JavaScript in them, read the text. Testing frameworks like Playwright use the same protocol.
+- **`.invalid` domain:** reserved by internet standards, so it can never belong to a real person. It's safe for fake accounts.
+- **Research ethics basics:** voluntary, informed consent (parents too for minors), no names, a right to stop, and deleting the data afterwards.
+
+### How to check Phase 9
+1. `npm run dev`, log in, then **Try a sample chapter in Bangla** → Generate. Only the check is visible. Save the step 1 answers and the Bridge appears, with the Quiz locked. Finish step 3 and the Quiz opens.
+   (Use a **new** pack for this, because each pack's check can only be done once.)
+2. Read TRIAL_KIT.md as if you were running the session tomorrow. Is anything unclear?
+
+### What to learn next
+Run the trial. Then Phase 10: a live link judges can open.

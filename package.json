@@ -16,7 +16,10 @@
     "evidence:all": "npm run evidence:all --prefix backend",
     "test": "npm test --prefix backend",
     "preflight": "npm run preflight --prefix backend",
-    "review-sheet": "npm run review-sheet --prefix backend"
+    "review-sheet": "npm run review-sheet --prefix backend",
+    "evidence:trial": "npm run evidence:trial --prefix backend",
+    "trial:accounts": "npm run trial:accounts --prefix backend",
+    "trial:delete": "npm run trial:delete --prefix backend"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

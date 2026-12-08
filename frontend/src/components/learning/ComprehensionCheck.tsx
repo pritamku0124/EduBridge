@@ -5,6 +5,9 @@
 //
 // The server grades and stores each step once (see backend checkController.ts).
 // Native radio buttons are used on purpose: arrow keys and screen readers work out of the box.
+//
+// The studio page uses `onPhaseChange` to keep the check fair: the pack stays hidden until
+// step 1 is done, and the Quiz (which shares these questions) stays locked until step 3.
 import { useEffect, useRef, useState } from "react";
 import { ClipboardCheck, TrendingUp } from "lucide-react";
 import type { QuizQuestion } from "../../types";
@@ -17,11 +20,15 @@ import { Alert } from "../common/ui";
 
 const LETTERS = ["A", "B", "C", "D"];
 
+/** Where the learner is. "none" = no check for this pack (or it couldn't load). */
+export type CheckPhase = "loading" | "before" | "after" | "done" | "none";
+
 interface Props {
   sessionId: string;
   questions: QuizQuestion[];
   originals: string[];
   language: string;
+  onPhaseChange?: (phase: CheckPhase) => void;
 }
 
 function CheckForm({ questions, language, phase, onSubmit }: { questions: QuizQuestion[]; language: string; phase: "before" | "after"; onSubmit: (answers: number[]) => Promise<void> }) {
@@ -84,7 +91,7 @@ function Score({ label, r, tone }: { label: string; r: CheckResult; tone: string
   );
 }
 
-export function ComprehensionCheck({ sessionId, questions, originals, language }: Props) {
+export function ComprehensionCheck({ sessionId, questions, originals, language, onPhaseChange }: Props) {
   const [state, setState] = useState<CheckState | null>(null);
   const [loadError, setLoadError] = useState("");
   const [retaking, setRetaking] = useState(false); // step 3 form opened
@@ -94,6 +101,11 @@ export function ComprehensionCheck({ sessionId, questions, originals, language }
   useEffect(() => {
     checkService.get(sessionId).then((r) => setState(r.check)).catch((err) => setLoadError(errorMessage(err)));
   }, [sessionId]);
+
+  const phase: CheckPhase = loadError || (state && (!state.available || qs.length === 0))
+    ? "none"
+    : !state ? "loading" : !state.before ? "before" : !state.after ? "after" : "done";
+  useEffect(() => { onPhaseChange?.(phase); }, [phase, onPhaseChange]);
 
   async function submit(phase: "before" | "after", answers: number[]) {
     const r = await checkService.submit(sessionId, phase, answers);

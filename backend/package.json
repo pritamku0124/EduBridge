@@ -14,7 +14,10 @@
     "evidence:all": "tsx scripts/evidence.ts --include-demo-account",
     "test": "tsx --test tests/*.test.ts ../frontend/tests/*.test.ts",
     "preflight": "tsx scripts/preflight.ts",
-    "review-sheet": "tsx scripts/review-sheet.ts"
+    "review-sheet": "tsx scripts/review-sheet.ts",
+    "evidence:trial": "tsx scripts/evidence.ts --trial-only",
+    "trial:accounts": "tsx scripts/trial.ts create",
+    "trial:delete": "tsx scripts/trial.ts delete"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

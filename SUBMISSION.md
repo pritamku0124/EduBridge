@@ -67,7 +67,9 @@ Asha uploads her chapter (PDF, a photo of the page, or pasted text) and chooses 
 | Language of the explanations | English only | Bangla, with English terms in brackets | Measured on live Gemini output for the sample: 71–93% of letters in Bengali script across the explanation sections, up from 0% before our change. Vocabulary is about 50% by design, because the English word and example sentence stay English |
 | Sentence length | 19.5 words on average, 4 sentences over 25 words | 10 words on average in the prepared Bridge; 13 in one live AI run; 0 over 25 words in both | Prepared pack: the app's "Reading load" panel. Live run: the server's plainness check, Gemini, 2026-12-08 (one run; see [TESTING.md](TESTING.md)) |
 | Copied hard sentences | Our earlier "simple" output copied the source's opening sentence word for word | An automatic check rejects copied or long sentences and asks the AI to rewrite | Automated test on the real earlier output (`npm test`) |
-| Comprehension | ⚠️ TODO before-check average | ⚠️ TODO after-check average | ⚠️ TODO: `npm run evidence` from a trial with N learners. Report the real numbers, however small, with the limits below |
+| Comprehension | ⚠️ TODO before-check average | ⚠️ TODO after-check average | ⚠️ TODO: run the trial in [TRIAL_KIT.md](TRIAL_KIT.md), then `npm run evidence:trial`. Report the real numbers, however small, with the limits below |
+
+**How the check is kept fair:** the learning pack stays hidden until the 'before' answers are saved, and the Quiz (which shares the questions) stays locked until the 'after' answers are saved. So a learner can't see the answers in between. This was tested in a real browser (21 checks).
 
 **Honest limits of the comprehension check:** the same questions are answered twice, so some gain can come from practice alone.
 A small, voluntary trial without a comparison group is anecdotal evidence, not proof.

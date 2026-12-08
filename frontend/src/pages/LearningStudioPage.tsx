@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { CheckCircle2, FlaskConical, Library } from "lucide-react";
 import { Card } from "../components/common/Card";
-import { ButtonLink } from "../components/common/Button";
+import { Button, ButtonLink } from "../components/common/Button";
 import { Alert, EmptyState, PageHeader, ProgressBar, Spinner } from "../components/common/ui";
 import { StudioSection } from "../components/learning/StudioSection";
 import { learningService } from "../services/learningService";
@@ -14,7 +14,7 @@ import { useRewards } from "../context/RewardContext";
 import { errorMessage } from "../services/api";
 import type { OutputType } from "../types";
 import type { LearningSession, OutputDataMap, Reward } from "../types/learning";
-import { ComprehensionCheck } from "../components/learning/ComprehensionCheck";
+import { ComprehensionCheck, type CheckPhase } from "../components/learning/ComprehensionCheck";
 import { OUTPUT_BY_ID } from "../utils/outputs";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
@@ -71,6 +71,18 @@ export default function LearningStudioPage() {
     void act(() => progressService.audioListened(sessionId));
   }, [act, sessionId]);
 
+  // Fairness of the before/after check (see ComprehensionCheck): which step the learner is on,
+  // and whether they chose to skip the check for this pack (remembered on this device).
+  const [checkPhase, setCheckPhase] = useState<CheckPhase>("loading");
+  const skipKey = `lb_check_skipped_${sessionId}`;
+  const [skippedCheck, setSkippedCheck] = useState(() => {
+    try { return localStorage.getItem(skipKey) === "1"; } catch { return false; }
+  });
+  function skipCheck() {
+    try { localStorage.setItem(skipKey, "1"); } catch { /* private mode: skip for this visit only */ }
+    setSkippedCheck(true);
+  }
+
   if (loadError) {
     return <EmptyState title="We couldn't open this session" text={loadError} action={<ButtonLink to="/library">Go to my Library</ButtonLink>} />;
   }
@@ -87,6 +99,10 @@ export default function LearningStudioPage() {
   };
   const bridge = readyData("bridge");
   const quiz = readyData("quiz");
+  const hasCheck = !!(bridge && quiz) && !skippedCheck;
+  const phase: CheckPhase = hasCheck ? checkPhase : "none";
+  const packLocked = phase === "loading" || phase === "before"; // reading the pack first would inflate "before"
+  const quizLocked = phase === "after"; // the quiz would reveal the check's answers
 
   return (
     <>
@@ -115,8 +131,23 @@ export default function LearningStudioPage() {
         </p>
       )}
 
-      {bridge && quiz && (
-        <ComprehensionCheck sessionId={session.id} questions={quiz.questions} originals={bridge.paragraphs.map((p) => p.original)} language={explainLanguage} />
+      {hasCheck && (
+        <ComprehensionCheck
+          sessionId={session.id}
+          questions={quiz.questions}
+          originals={bridge.paragraphs.map((p) => p.original)}
+          language={explainLanguage}
+          onPhaseChange={setCheckPhase}
+        />
+      )}
+      {phase === "before" && (
+        <Card className="mb-6 bg-slate-50">
+          <p className="font-bold">Your learning pack is ready. It opens after step 1.</p>
+          <p className="mt-1 text-slate-700">
+            Answering first, from the English alone, shows where you started. Then the Bridge can show how much it helped.
+          </p>
+          <Button variant="secondary" size="sm" className="mt-3" onClick={skipCheck}>Skip the check and open the pack</Button>
+        </Card>
       )}
       {bridge && !session.selectedOutputs.includes("quiz") && (
         <p className="mb-6 rounded-2xl bg-slate-50 p-3 text-slate-700">
@@ -124,6 +155,7 @@ export default function LearningStudioPage() {
         </p>
       )}
 
+      {!packLocked && (<>
       <Card className="mb-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="font-bold">{doneCount} of {ready.length} sections completed</p>
@@ -152,7 +184,14 @@ export default function LearningStudioPage() {
       {actionError && <div className="mb-4"><Alert>{actionError}</Alert></div>}
 
       <div className="space-y-6">
-        {session.selectedOutputs.map((id: OutputType) => (
+        {session.selectedOutputs.map((id: OutputType) => id === "quiz" && quizLocked ? (
+          <Card key={id} id="sec-quiz">
+            <h2 className="text-xl font-black">Quiz</h2>
+            <p className="mt-1 text-slate-700">
+              The quiz opens after step 3 of the check, because it uses the same questions. Study the other sections first.
+            </p>
+          </Card>
+        ) : (
           <StudioSection
             key={id}
             type={id}
@@ -168,6 +207,7 @@ export default function LearningStudioPage() {
           />
         ))}
       </div>
+      </>)}
     </>
   );
 }

@@ -1,5 +1,6 @@
 // Prints anonymous before/after results for the hackathon submission.
 // Run from the project root:  npm run evidence
+//   npm run evidence:trial  only the anonymous trial accounts (npm run trial:accounts): use this for the submission
 //
 // Only PAIRED checks count (a pack where the learner did both "before" and "after").
 // Nothing personal is printed: no names, no emails, no answers. Just scores and languages.
@@ -16,24 +17,27 @@ const round = (x: number) => Math.round(x);
 
 async function main() {
   const includeDemoAccount = process.argv.includes("--include-demo-account");
+  const trialOnly = process.argv.includes("--trial-only");
   const rows = await prisma.comprehensionCheck.findMany({
     include: { session: { select: { generatedContent: true, isDemo: true } }, user: { select: { email: true } } },
   });
 
   // Group by pack: { before, after }
-  const packs = new Map<string, { userId: string; language: string; isDemo: boolean; before?: number; after?: number }>();
+  type Pack = { userId: string; language: string; isDemo: boolean; before?: number; after?: number; beforeRaw?: string; afterRaw?: string };
+  const packs = new Map<string, Pack>();
   for (const r of rows) {
+    if (trialOnly && !r.user.email.endsWith("@trial.invalid")) continue; // only the trial's anonymous accounts
     if (!includeDemoAccount && (r.user.email.endsWith("@edubridge.test") || r.user.email.endsWith("@learnbridge.test"))) continue; // the built-in demo logins (new and old)
     let language = "English";
     try { language = JSON.parse(r.session.generatedContent).explainLanguage ?? "English"; } catch { /* keep default */ }
     const p = packs.get(r.sessionId) ?? { userId: r.userId, language, isDemo: r.session.isDemo };
     p[r.phase === "after" ? "after" : "before"] = pct(r.score, r.total);
+    p[r.phase === "after" ? "afterRaw" : "beforeRaw"] = `${r.score}/${r.total}`;
     packs.set(r.sessionId, p);
   }
-  const paired = [...packs.values()].filter((p) => p.before !== undefined && p.after !== undefined) as
-    { userId: string; language: string; isDemo: boolean; before: number; after: number }[];
+  const paired = [...packs.values()].filter((p) => p.before !== undefined && p.after !== undefined) as Required<Pack>[];
 
-  console.log("\nEduBridge: before/after comprehension checks");
+  console.log(`\nEduBridge: before/after comprehension checks${trialOnly ? " (trial accounts only)" : ""}`);
   console.log("============================================");
   if (paired.length === 0) {
     console.log("No paired checks yet. A learner must do both the 'before' and the 'after' check on a pack.");
@@ -49,6 +53,13 @@ async function main() {
   console.log(`Average score BEFORE studying: ${round(avg(paired.map((p) => p.before)))}%`);
   console.log(`Average score AFTER studying:  ${round(avg(paired.map((p) => p.after)))}%`);
   console.log(`Improved: ${improved}   Same: ${same}   Lower: ${worse}`);
+
+  // With a handful of learners, each result matters more than the average, so show them all.
+  console.log("\nEach learner (anonymous letters, not account numbers):");
+  const ids = [...new Set(paired.map((p) => p.userId))];
+  for (const p of paired) {
+    console.log(`  Learner ${String.fromCharCode(65 + ids.indexOf(p.userId))}   ${p.language.padEnd(8)} before ${p.beforeRaw}  ->  after ${p.afterRaw}`);
+  }
 
   console.log("\nBy explanation language:");
   for (const lang of [...new Set(paired.map((p) => p.language))]) {

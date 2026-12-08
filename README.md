@@ -259,6 +259,9 @@ All routes are under `/api`. "✓" means the request needs the header `Authoriza
 | `npm run preflight` | Demo-day checklist: settings, database, demo account, demo pack, builds. ✅/⚠️/❌ with a fix for each |
 | `npm run evidence` | Anonymous before/after results for the submission (skips the demo account) |
 | `npm run evidence:all` | The same, including the demo account (for testing) |
+| `npm run trial:accounts` | Creates 6 anonymous trial logins and prints them as cards (see [TRIAL_KIT.md](TRIAL_KIT.md)) |
+| `npm run evidence:trial` | Before/after results of the trial accounts only, learner by learner |
+| `npm run trial:delete` | Deletes all trial accounts and their data |
 | `npm run db:studio --prefix backend` | Browse the database visually |
 
 ## Environment variables (`backend/.env`)
