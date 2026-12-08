@@ -8,7 +8,7 @@ import { getUserId } from "../middleware/auth";
 import { HttpError } from "../utils/httpError";
 import { parseJsonArray } from "../utils/json";
 import { signToken } from "../utils/tokens";
-import { LANGUAGES, OUTPUT_TYPES } from "../utils/constants";
+import { DEMO_ACCOUNT_EMAILS, LANGUAGES, OUTPUT_TYPES } from "../utils/constants";
 import { publicProgress } from "../services/gamification/gamificationService";
 
 // ---- Validation rules (zod checks the shape of incoming data) ----
@@ -99,7 +99,12 @@ export async function updateMe(req: Request, res: Response) {
 // DELETE /api/auth/me  — removes the account and (via cascade) ALL their data
 export async function deleteMe(req: Request, res: Response) {
   const userId = getUserId(req);
-  await findUser(userId);
+  const user = await findUser(userId);
+  // The demo login is printed in the docs and shared by judges: if one visitor deleted it,
+  // everyone after them would be locked out.
+  if (DEMO_ACCOUNT_EMAILS.includes(user.email)) {
+    throw new HttpError(403, "The shared demo account can't be deleted. Create your own account to try deleting one.");
+  }
   await prisma.user.delete({ where: { id: userId } });
   res.status(204).end();
 }

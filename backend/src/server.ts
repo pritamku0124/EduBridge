@@ -8,6 +8,7 @@ import { apiRouter } from "./routes";
 import { errorHandler } from "./middleware/errorHandler";
 
 const app = express();
+if (env.trustProxy) app.set("trust proxy", env.trustProxy); // see TRUST_PROXY in config/env.ts
 
 // Security headers. The Content-Security-Policy says which sources the page may load from.
 app.use(

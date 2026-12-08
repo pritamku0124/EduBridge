@@ -1,0 +1,25 @@
+# Render "Blueprint": tells render.com how to build and run EduBridge as ONE web service
+# (the Node server serves both the API and the built website). See DEPLOY.md.
+services:
+  - type: web
+    name: edubridge
+    runtime: node
+    plan: free
+    # Install all three package folders, then build backend (TypeScript) and frontend (Vite)
+    buildCommand: npm run install:all && npm run build
+    # Free disks are wiped on restart: create the database and demo account, then start
+    startCommand: npm run start:hosted
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NPM_CONFIG_PRODUCTION
+        value: "false" # the build needs dev tools (TypeScript, Vite, Prisma CLI)
+      - key: DATABASE_URL
+        value: file:./dev.db
+      - key: JWT_SECRET
+        generateValue: true # Render creates a long random secret
+      - key: FORCE_DEMO_MODE
+        value: "true" # public link: never spend AI quota
+      - key: TRUST_PROXY
+        value: "1" # Render's proxy passes on each visitor's real address

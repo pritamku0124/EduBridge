@@ -5,13 +5,18 @@ import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 
 const tooMany = (message: string) => ({ error: message });
 
-/** 10 login attempts per 15 minutes for the same email address. */
+/**
+ * 10 FAILED login attempts per 15 minutes, per email address AND network address.
+ * Only failures count, so many judges can share the demo login. Keying by both means someone
+ * spamming wrong passwords for an account locks out only themselves, not its real owner.
+ */
 export const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
+  skipSuccessfulRequests: true,
   standardHeaders: "draft-8",
   legacyHeaders: false,
-  keyGenerator: (req) => `login:${String(req.body?.email ?? "").trim().toLowerCase() || ipKeyGenerator(req.ip ?? "")}`,
+  keyGenerator: (req) => `login:${String(req.body?.email ?? "").trim().toLowerCase()}:${ipKeyGenerator(req.ip ?? "")}`,
   message: tooMany("Too many login attempts. Please wait 15 minutes and try again."),
 });
 

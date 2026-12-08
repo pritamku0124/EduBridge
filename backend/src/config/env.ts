@@ -37,10 +37,15 @@ function readAiSettings() {
 }
 
 export const env = {
-  // API_PORT (not PORT): tools often set PORT for the frontend server, which would clash.
-  port: Number(process.env.API_PORT ?? 4000),
+  // API_PORT first: tools often set PORT for the frontend server, which would clash.
+  // Hosts like Render set only PORT, so it's the fallback.
+  port: Number(process.env.API_PORT ?? process.env.PORT ?? 4000),
   host: process.env.API_HOST ?? "0.0.0.0",
   jwtSecret: process.env.JWT_SECRET ?? "",
+  // Behind a host's proxy (Render, etc.) every request seems to come from the proxy, so rate
+  // limits would be shared by all visitors. TRUST_PROXY=1 trusts one proxy hop to tell us the
+  // real address. Leave it 0 on a laptop: there, trusting it would let anyone fake their address.
+  trustProxy: Math.max(0, Number(process.env.TRUST_PROXY ?? 0) || 0),
   ...readAiSettings(),
 };
 
