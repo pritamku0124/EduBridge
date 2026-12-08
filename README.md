@@ -270,6 +270,7 @@ All routes are under `/api`. "✓" means the request needs the header `Authoriza
 | `AI_PROVIDER` | `gemini` or `claude` |
 | `GEMINI_API_KEY` / `GEMINI_MODEL` | Gemini key and model (default `gemini-3.5-flash-lite`) |
 | `ANTHROPIC_API_KEY` / `AI_MODEL` / `AI_EFFORT` | Claude key, model (default `claude-opus-5-5`) and effort |
+| `FORCE_DEMO_MODE` | `true` = never call the AI, even with a key. Use it for a public demo link so strangers can't use up your quota |
 
 ## Troubleshooting
 

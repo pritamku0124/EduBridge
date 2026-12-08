@@ -678,3 +678,31 @@ Automated checks catch these problems before the judges see them. They also prov
 
 ### What to learn next
 Real-world checks that code can't do: the Bangla voice on your phone, a fluent Bangla reader reviewing the demo pack, a small learner trial for `npm run evidence`, and the ⚠️ TODOs in SUBMISSION.md.
+
+## AccessED improvement — Phase 7: Save the work and sharpen the focus (2026-12-08)
+
+### Why
+Judges form an opinion in seconds. Our first screen after login led with XP and streaks, which says "study game" rather than "removes a language barrier".
+Also, six phases of work existed only as uncommitted changes: one mistake could have lost them.
+
+### What we did
+- **Saved the work in git** on a new branch `accessed-improvements` (one commit for Phases 1–6, one for Phase 7).
+  Before committing we checked that `.gitignore` keeps out `.env`, the database and builds, and scanned for anything shaped like an API key.
+- **Dashboard leads with the Bridge.** A one-click **"Try a sample chapter in Bangla"** button opens the format page with Bengali, Bridge and Quiz already ticked; the learner can still change them.
+  XP, streak and the weekly chart moved to a small "Your progress" card. The sample XP chart for new users is gone, so we no longer show made-up data.
+- **`FORCE_DEMO_MODE=true`** in `backend/.env` makes the app use demo mode even when a key is present, so a public link can't use up the quota.
+- **Cost note in SUBMISSION.md:** Bridge + Quiz = 2–3 AI requests per chapter; reopening a saved pack uses none.
+
+### Key concepts
+- **Git branch:** a separate line of commits. `main` is untouched; you can merge `accessed-improvements` into it when you're happy (`git switch main` then `git merge accessed-improvements`).
+- **One commit vs. one per phase:** git stores whole file versions. Files changed in several phases can't be split by phase afterwards, so the commit message lists the phases instead.
+- **A single switch point:** every "should we call the AI?" decision goes through `aiEnabled()`, so one setting there controls the whole app. Keep such decisions in one place.
+- **Verify behaviour, not labels:** we ran the real generation code with the key loaded and the switch on, and checked `isDemo: true`.
+
+### How to check Phase 7
+1. `npm run dev`, log in. The first card is "Understand a chapter with the Bridge". Click **Try a sample chapter in Bangla**: Bengali, Bridge and Quiz should already be selected.
+2. Put `FORCE_DEMO_MODE="true"` in `backend/.env`, save, and run `npm run preflight`. You should see "AI mode: DEMO - FORCE_DEMO_MODE is on". Set it back to `"false"` for live use.
+3. `git log --oneline` shows the new commits.
+
+### What to learn next
+Phase 8: checks on real devices and with real readers (phone audio, a Bangla review, a screen reader, the live Bridge once the quota resets).

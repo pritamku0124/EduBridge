@@ -1,17 +1,17 @@
-// Student home: greeting, stats, learning path, continue learning, recent materials, weekly progress.
+// Student home. The Bridge comes first, because understanding the chapter is the point;
+// XP and streaks are a small side card, with the full view on the Progress page.
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, BookCheck, CheckCircle2, Clock, FileImage, FileText, Flame, Gem, Sparkles, Type } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, CheckCircle2, Clock, FileImage, FileText, Languages, Type } from "lucide-react";
 import { Card } from "../components/common/Card";
 import { Button, ButtonLink } from "../components/common/Button";
 import { MascotTip } from "../components/common/Mascot";
-import { Alert, PageHeader, SampleBadge, StatCard } from "../components/common/ui";
+import { Alert, PageHeader } from "../components/common/ui";
 import { LearningPath } from "../components/dashboard/LearningPath";
 import { WeeklyChart } from "../components/progress/WeeklyChart";
 import { useAuth } from "../context/AuthContext";
 import { useLearningDraft } from "../context/LearningDraftContext";
 import { SAMPLE_MATERIAL } from "../data/sampleMaterial";
-import { SAMPLE_WEEKLY_XP } from "../data/demoData";
 import { materialService } from "../services/materialService";
 import { progressService } from "../services/progressService";
 import { errorMessage } from "../services/api";
@@ -28,7 +28,7 @@ function greeting() {
 export default function DashboardPage() {
   useDocumentTitle("Dashboard");
   const { user } = useAuth();
-  const { draft, hasSource, setMaterial } = useLearningDraft();
+  const { draft, hasSource, setMaterial, setSelected, setLanguage } = useLearningDraft();
   const navigate = useNavigate();
   const [recent, setRecent] = useState<LibraryMaterial[] | null>(null);
   const [sampleBusy, setSampleBusy] = useState(false);
@@ -54,6 +54,10 @@ export default function DashboardPage() {
     try {
       const { material } = await materialService.createFromText(SAMPLE_MATERIAL.title, SAMPLE_MATERIAL.text);
       setMaterial(material);
+      // Pre-tick the Bridge and the Quiz (the quiz feeds the before/after check) in Bangla.
+      // The learner sees these choices on the next page and can change them.
+      setSelected(["bridge", "quiz"]);
+      setLanguage("Bengali");
       navigate("/select");
     } catch (err) {
       setError(errorMessage(err));
@@ -63,43 +67,43 @@ export default function DashboardPage() {
 
   return (
     <>
-      <PageHeader title={`${greeting()}, ${user.name.split(" ")[0]}!`} subtitle="Ready to make something click today?" />
+      <PageHeader
+        title={`${greeting()}, ${user.name.split(" ")[0]}!`}
+        subtitle="Stuck on an English chapter? Let's make it clear in your own language."
+      />
 
       <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
         {/* ---------- Main column ---------- */}
         <div className="min-w-0 space-y-6">
-          <div className="grid gap-3 sm:grid-cols-3">
-            <StatCard icon={<Flame className="fill-orange-300" />} label="Day streak" value={currentStreak} tone="bg-orange-100 text-orange-600" />
-            <StatCard icon={<Gem className="fill-sky-200" />} label="Total XP" value={totalXP} tone="bg-sky-100 text-sky-700" />
-            <StatCard icon={<BookCheck />} label="Sections completed" value={completedLessons} tone="bg-brand-100 text-brand-700" />
-          </div>
-
-          <Card className="p-3 sm:p-4">
-            <h2 className="mb-3 px-2 text-lg font-black">Your learning path</h2>
-            <LearningPath current={pathStep} />
-          </Card>
-
-          <Card>
-            <h2 className="text-lg font-black">Continue learning</h2>
+          <Card className="border-indigo-100 bg-indigo-50/60">
+            <div className="flex items-start gap-3">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-indigo-100 text-indigo-700" aria-hidden>
+                <ArrowLeftRight size={24} />
+              </span>
+              <div className="min-w-0">
+                <h2 className="text-xl font-black">Understand a chapter with the Bridge</h2>
+                <p className="mt-1 text-slate-700">
+                  Each English paragraph sits beside a simple explanation in your language. Tap a hard term to see what it means.
+                  A short check before and after shows what you understood.
+                </p>
+              </div>
+            </div>
             {error && <div className="mt-3"><Alert>{error}</Alert></div>}
             {draft.material ? (
-              <div className="mt-3 flex flex-col gap-4 rounded-2xl bg-mint p-4 sm:flex-row sm:items-center">
+              <div className="mt-4 flex flex-col gap-4 rounded-2xl bg-white p-4 sm:flex-row sm:items-center">
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold text-brand-800">Ready for the next step</p>
+                  <p className="text-sm font-bold text-indigo-800">Ready for the next step</p>
                   <p className="truncate text-lg font-extrabold">{draft.material.title}</p>
-                  <p className="text-sm text-slate-700">Next: choose how you want to learn it</p>
+                  <p className="text-sm text-slate-700">Next: choose your language and how you want to learn it</p>
                 </div>
                 <ButtonLink to="/select" icon={<ArrowRight size={18} aria-hidden />}>Continue</ButtonLink>
               </div>
             ) : (
-              <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-center">
-                <p className="flex-1 text-slate-700">
-                  Upload something you're studying, or try our sample chapter on microcontrollers.
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <ButtonLink to="/upload">Upload material</ButtonLink>
-                  <Button variant="secondary" loading={sampleBusy} icon={<Sparkles size={18} aria-hidden />} onClick={trySample}>Try a sample</Button>
-                </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Button loading={sampleBusy} icon={<Languages size={18} aria-hidden />} onClick={trySample}>
+                  Try a sample chapter in Bangla
+                </Button>
+                <ButtonLink to="/upload" variant="secondary">Upload your own chapter</ButtonLink>
               </div>
             )}
           </Card>
@@ -144,26 +148,33 @@ export default function DashboardPage() {
         {/* ---------- Right panel ---------- */}
         <aside className="space-y-6" aria-label="Progress summary">
           <MascotTip mood={isNew ? "wave" : "cheer"}>
-            {isNew ? "Hi, I'm Pip! Let's start with one small step: upload a page you find tricky." : `You've earned ${totalXP} XP. Keep it up!`}
+            {isNew ? "Hi, I'm Pip! Start with one page you find hard. We'll explain it in your language." : `You've finished ${completedLessons} section${completedLessons === 1 ? "" : "s"}. Keep going!`}
           </MascotTip>
-
-          <Card>
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-lg font-black">Weekly progress</h2>
-              {!weekly && <SampleBadge />}
-            </div>
-            <WeeklyChart data={weekly ?? SAMPLE_WEEKLY_XP} />
-            {!weekly && <p className="mt-1 text-sm text-slate-600">This is an example. Your real weekly XP shows here once you start.</p>}
-          </Card>
 
           <Card className="bg-sky-50">
             <h2 className="font-black text-sky-900">Recommended next step</h2>
             <p className="mt-1 text-sky-900">
-              {hasSource ? "Pick 2–3 learning formats that suit you, then generate your learning pack." : hasSessions ? "Open a learning pack and mark a section as completed." : "Upload one page or paragraph you find hard to understand."}
+              {hasSource ? "Choose your language, then pick the Bridge and the Quiz." : hasSessions ? "Open a learning pack and take the before/after check." : "Upload one page or paragraph you find hard to understand."}
             </p>
             <ButtonLink to={hasSource ? "/select" : hasSessions ? "/library" : "/upload"} variant="sky" size="sm" className="mt-3">
               {hasSource ? "Choose formats" : hasSessions ? "Open Library" : "Upload now"}
             </ButtonLink>
+          </Card>
+
+          <Card>
+            <h2 className="font-black">Your progress</h2>
+            <dl className="mt-2 grid grid-cols-3 gap-2 text-center">
+              <div><dt className="text-xs font-bold text-slate-600">Sections done</dt><dd className="text-xl font-black">{completedLessons}</dd></div>
+              <div><dt className="text-xs font-bold text-slate-600">Day streak</dt><dd className="text-xl font-black">{currentStreak}</dd></div>
+              <div><dt className="text-xs font-bold text-slate-600">XP</dt><dd className="text-xl font-black">{totalXP}</dd></div>
+            </dl>
+            {weekly && <WeeklyChart data={weekly} />}
+            <Link to="/progress" className="mt-2 inline-block text-sm font-extrabold text-sky-700 underline">See all progress</Link>
+          </Card>
+
+          <Card className="p-3 sm:p-4">
+            <h2 className="mb-3 px-2 font-black">How it works</h2>
+            <LearningPath current={pathStep} />
           </Card>
         </aside>
       </div>

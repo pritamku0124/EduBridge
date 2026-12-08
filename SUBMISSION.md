@@ -100,6 +100,10 @@ A small, voluntary trial without a comparison group is anecdotal evidence, not p
   `npm run evidence` prints anonymous totals.
 - **Privacy:** uploaded files are read in memory and discarded; only the extracted text is kept. Passwords are hashed (bcrypt).
   Learners can delete any material or their whole account, check results included.
+- **Cost and scale:** each selected format is one AI request, plus at most one rewrite for the Bridge, Simple and Audio formats.
+  The recommended Bridge + Quiz pack therefore takes 2–3 requests per chapter. Reopening a saved pack, and taking the check, use none.
+  On the free Gemini tier, which ran out for us after about 40 requests in a day, that is roughly 13–20 chapters a day. This is an estimate from our own usage, not a measured limit.
+  A public demo link can run with `FORCE_DEMO_MODE=true`, which serves the prepared sample and makes no AI requests at all.
 
 ## 8. Disclosure
 
@@ -150,7 +154,7 @@ The learning log ([LEARNING_LOG.md](LEARNING_LOG.md)) records the build phase by
 ## 9. Limitations (what doesn't work, or isn't proven yet)
 
 - **It needs the internet and an AI key for new material.** Gemini's free daily quota is small: it ran out during our own testing after about 40 requests.
-  One full learning pack uses about 8. Offline, only the built-in sample works (Bengali and English).
+  A pack with all 8 formats uses 8–11 requests; the recommended Bridge + Quiz pack uses 2–3. Offline, only the built-in sample works (Bengali and English).
 - **AI can be wrong.** There is no fact-checking. The "from your material" label on examples is reported by the AI itself; in our review one was wrong.
 - **The Bridge prompt is not yet tested live:** only with a fake AI in automated tests and with the prepared pack, because our quota ran out. ⚠️ TODO: remove once tested.
 - **Photos are read in English only** (Tesseract English data), so a photo of a Bangla page can't be read yet.

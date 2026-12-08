@@ -29,6 +29,9 @@ function readAiSettings() {
     geminiApiKey,
     geminiModel: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
     // How hard Claude thinks: low | medium | high. Lower = faster and cheaper. (Not used by Gemini.)
+    // FORCE_DEMO_MODE=true: never call the AI, even with a key. For a public demo link, so
+    // strangers can't use up the quota; the key can stay in .env for later.
+    forceDemo: ["true", "1", "yes"].includes((process.env.FORCE_DEMO_MODE ?? "").trim().toLowerCase()),
     aiEffort: (["low", "medium", "high"].includes(process.env.AI_EFFORT ?? "") ? process.env.AI_EFFORT : "medium") as Effort,
   };
 }
@@ -56,12 +59,13 @@ export function activeAi(): { provider: Provider; keyName: string; key: string; 
 
 /** True when the selected provider has a key; otherwise EduBridge runs in labelled demo mode. */
 export function aiEnabled(): boolean {
-  return activeAi().key.length > 0;
+  return !env.forceDemo && activeAi().key.length > 0;
 }
 
 /** Explains the AI mode in logs and /api/health, so a missing key is easy to diagnose. Never includes the key. */
 export function aiStatusNote(): string {
   const { provider, keyName, key } = activeAi();
+  if (env.forceDemo) return "FORCE_DEMO_MODE is on in backend/.env, so demo mode is on and no AI quota is used.";
   if (!key) return `${keyName} is empty in backend/.env (check the file is saved), so demo mode is on.`;
   // Google keys come in two formats: older "AIza…" and newer "AQ.…". Claude keys start with "sk-ant-".
   const prefixes = provider === "gemini" ? ["AIza", "AQ."] : ["sk-ant-"];
