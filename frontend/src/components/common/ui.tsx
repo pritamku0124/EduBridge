@@ -8,8 +8,8 @@ export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2">
       <img src="/logo.svg" alt="" className="h-9 w-9" />
-      {!compact && <span className="text-xl font-black tracking-tight text-brand-700">LearnBridge</span>}
-      <span className="sr-only">LearnBridge</span>
+      {!compact && <span className="text-xl font-black tracking-tight text-brand-700">EduBridge</span>}
+      <span className="sr-only">EduBridge</span>
     </span>
   );
 }

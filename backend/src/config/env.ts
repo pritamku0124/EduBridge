@@ -54,7 +54,7 @@ export function activeAi(): { provider: Provider; keyName: string; key: string; 
     : { provider: "claude", keyName: "ANTHROPIC_API_KEY", key: env.anthropicApiKey, model: env.aiModel };
 }
 
-/** True when the selected provider has a key; otherwise LearnBridge runs in labelled demo mode. */
+/** True when the selected provider has a key; otherwise EduBridge runs in labelled demo mode. */
 export function aiEnabled(): boolean {
   return activeAi().key.length > 0;
 }

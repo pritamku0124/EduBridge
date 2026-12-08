@@ -9,7 +9,7 @@ export function PublicNavbar() {
   return (
     <header className="sticky top-0 z-30 border-b-2 border-slate-100 bg-cream/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <Link to="/" aria-label="LearnBridge home"><Logo /></Link>
+        <Link to="/" aria-label="EduBridge home"><Logo /></Link>
         <nav aria-label="Account" className="flex items-center gap-2">
           {user ? (
             <ButtonLink to="/dashboard" size="sm">Go to dashboard</ButtonLink>

@@ -13,7 +13,7 @@ import type { OutputData } from "../services/ai/schemas";
 
 type Question = OutputData["quiz"]["questions"][number];
 
-function quizQuestions(session: { generatedContent: string; selectedOutputs: string }): Question[] | null {
+export function quizQuestions(session: { generatedContent: string; selectedOutputs: string }): Question[] | null {
   if (!parseJsonArray(session.selectedOutputs).includes("quiz")) return null;
   const quiz = readContent(session).sections.quiz;
   return quiz?.status === "ready" ? (quiz.data as OutputData["quiz"]).questions : null;

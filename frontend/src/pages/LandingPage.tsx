@@ -1,5 +1,5 @@
 // Public homepage: hero + "how it works" + feature sections + final call to action.
-import { ArrowRight, BarChart3, Clock, Ear, FileImage, FileText, Flame, Gem, MousePointerClick, ShieldCheck, Sparkles, Type, Upload } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, BarChart3, Clock, Ear, FileImage, FileText, Languages, ShieldCheck, Type, Upload } from "lucide-react";
 import { PublicNavbar } from "../components/navigation/PublicNavbar";
 import { ButtonLink, buttonClasses } from "../components/common/Button";
 import { Mascot } from "../components/common/Mascot";
@@ -22,7 +22,7 @@ function Section({ id, eyebrow, title, children, className = "" }: { id?: string
 }
 
 export default function LandingPage() {
-  useDocumentTitle("Understand Anything. Learn Your Way.");
+  useDocumentTitle("Understand English textbooks in your own language");
   const { user } = useAuth();
   const startTo = user ? "/dashboard" : "/signup";
 
@@ -36,48 +36,52 @@ export default function LandingPage() {
           <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-extrabold text-brand-700 shadow-sm">
-                <Sparkles size={16} aria-hidden /> Understand Anything. Learn Your Way.
+                <Languages size={16} aria-hidden /> For students learning in English as a second language
               </span>
-              <h1 className="mt-5 text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">
-                Learning should make sense to <span className="text-brand-600">everyone.</span>
+              <h1 className="mt-5 text-4xl font-black leading-tight sm:text-5xl">
+                Your textbook is in English. <span className="text-brand-600">Your understanding doesn't have to wait.</span>
               </h1>
               <p className="mt-5 max-w-lg text-lg text-slate-700">
-                Upload a tricky textbook page, PDF or photo of your notes. LearnBridge turns it into the formats <strong>you</strong> choose,
-                like simple explanations, notes, audio, vocabulary or quizzes, in plain language.
+                EduBridge puts a simple explanation in <strong>your own language</strong> (Bangla, Hindi, Tamil and more) beside every
+                paragraph of your English textbook. The hard English words stay, explained, so you still learn the terms you'll be examined on.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <ButtonLink to={startTo} size="lg" icon={<ArrowRight size={20} aria-hidden />}>Start Learning</ButtonLink>
-                <a href="#how" className={buttonClasses("secondary", "lg")}>Explore How It Works</a>
+                <a href="#how" className={buttonClasses("secondary", "lg")}>See How It Works</a>
               </div>
             </div>
 
-            {/* Illustration: Pip surrounded by floating format cards */}
-            <div className="relative mx-auto aspect-square w-full max-w-md" aria-hidden>
-              <div className="absolute inset-6 rounded-full bg-gradient-to-br from-brand-100 to-sky-100" />
-              <div className="absolute inset-0 grid place-items-center">
-                <Mascot mood="wave" size={200} />
+            {/* A real example of the Bridge (from the built-in sample chapter), so the idea is clear at a glance */}
+            <figure className="rounded-3xl border-2 border-slate-100 bg-white p-4 shadow-lg sm:p-5">
+              <figcaption className="text-sm font-black uppercase tracking-wide text-slate-600">Example: one paragraph on the Bridge</figcaption>
+              <div lang="en" className="mt-3 rounded-2xl bg-slate-50 p-3">
+                <p className="text-xs font-black uppercase tracking-wide text-slate-600">Your textbook (English)</p>
+                <p className="mt-1 leading-relaxed text-slate-800">
+                  The rate at which this cycle proceeds is determined by the{" "}
+                  <span className="rounded bg-indigo-100 px-0.5 font-bold text-indigo-950 underline decoration-indigo-400 decoration-dotted decoration-2 underline-offset-4">clock frequency</span>,
+                  typically measured in megahertz (MHz).
+                </p>
+                <p className="mt-2 rounded-xl bg-indigo-50 p-2 text-sm">
+                  <strong className="text-indigo-900">clock frequency</strong>: <span lang="bn">সিপিইউ প্রতি সেকেন্ডে কত দ্রুত কাজ করবে, তার মাপ।</span>
+                </p>
               </div>
-              {OUTPUT_OPTIONS.slice(0, 5).map((o, i) => {
-                const pos = ["left-0 top-8", "right-0 top-4", "-left-2 bottom-20", "right-0 bottom-16", "left-1/3 bottom-0"][i];
-                const Icon = o.icon;
-                return (
-                  <div key={o.id} className={`absolute ${pos} flex items-center gap-2 rounded-2xl border-2 border-slate-100 bg-white px-3 py-2 text-sm font-extrabold shadow-md`}>
-                    <span className={`grid h-8 w-8 place-items-center rounded-xl ${o.tone}`}><Icon size={18} /></span>
-                    {o.title}
-                  </div>
-                );
-              })}
-            </div>
+              <div lang="bn" className="mt-3 rounded-2xl bg-teal-50 p-3">
+                <p lang="en" className="text-xs font-black uppercase tracking-wide text-teal-900">Simple · Bengali</p>
+                <p className="mt-1 leading-relaxed text-teal-950">
+                  ক্লক ফ্রিকোয়েন্সি (clock frequency) ঠিক করে এই কাজ কত দ্রুত হবে। গতি বেশি হলে কাজ দ্রুত হয়, কিন্তু বিদ্যুৎ বেশি খরচ হয়।
+                </p>
+              </div>
+            </figure>
           </div>
         </section>
 
         {/* ---------- 1. How it works ---------- */}
-        <Section id="how" eyebrow="How LearnBridge works" title="Three simple steps from confusing to clear">
+        <Section id="how" eyebrow="How EduBridge works" title="Three steps from stuck to understood">
           <ol className="grid gap-5 md:grid-cols-3">
             {[
-              { icon: Upload, title: "Upload", text: "Add a PDF, a photo of a page, or paste text from your textbook.", tone: "bg-sky-100 text-sky-700" },
-              { icon: MousePointerClick, title: "Choose", text: "Pick only the formats you want: notes, examples, a quiz, and more.", tone: "bg-amber-100 text-amber-700" },
-              { icon: Sparkles, title: "Understand", text: "Get your personal learning pack, then practise and track your progress.", tone: "bg-brand-100 text-brand-700" },
+              { icon: Upload, title: "Add your chapter", text: "Upload a PDF, take a photo of the page, or paste the text.", tone: "bg-sky-100 text-sky-700" },
+              { icon: Languages, title: "Choose your language", text: "Everything is explained in the language you understand best. English terms stay, in brackets.", tone: "bg-amber-100 text-amber-700" },
+              { icon: ArrowLeftRight, title: "Cross the Bridge", text: "Read each English paragraph beside its simple version, tap hard words, then check yourself before and after.", tone: "bg-brand-100 text-brand-700" },
             ].map((s, i) => (
               <li key={s.title} className="rounded-3xl border-2 border-slate-100 bg-white p-6 shadow-sm">
                 <div className="flex items-center gap-3">
@@ -139,23 +143,27 @@ export default function LandingPage() {
             </div>
             <div className="rounded-3xl bg-amber-50 p-7">
               <BarChart3 className="text-amber-700" size={32} aria-hidden />
-              <p className="mt-4 text-sm font-black uppercase tracking-widest text-amber-800">Track your progress</p>
-              <h2 className="mt-1 text-2xl font-black">Celebrate every step</h2>
-              <p className="mt-2 text-slate-700">Earn XP for real learning, build a daily streak, and unlock badges along the way.</p>
+              <p className="mt-4 text-sm font-black uppercase tracking-widest text-amber-800">See your own progress</p>
+              <h2 className="mt-1 text-2xl font-black">Before and after, in your own numbers</h2>
+              <p className="mt-2 text-slate-700">
+                Answer three questions after reading the English original, then the same questions after the Bridge.
+                You see the difference, and how much lighter the simple version is to read.
+              </p>
               <div className="mt-4 flex flex-wrap gap-2" aria-hidden>
-                <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 font-extrabold text-orange-700"><Flame size={16} /> 5-day streak</span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 font-extrabold text-sky-700"><Gem size={16} /> 240 XP</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 font-extrabold text-slate-700">Before: 1 / 3</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 font-extrabold text-brand-700">After: 3 / 3</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/70 px-3 py-1 text-xs font-bold text-slate-600">example</span>
               </div>
             </div>
           </div>
         </section>
 
         {/* ---------- 6. Why ---------- */}
-        <Section eyebrow="Why LearnBridge?" title="Built for students who learn differently">
+        <Section eyebrow="Why EduBridge?" title="Built for students held back by a language, not by the ideas">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { icon: Type, title: "Plain language", text: "Hard words explained simply, never dumbed down." },
-              { icon: MousePointerClick, title: "Only what you choose", text: "Your formats, your way. Nothing extra." },
+              { icon: Languages, title: "Your language, the exam's words", text: "Explanations in your language, with the English technical terms kept and explained." },
+              { icon: Type, title: "Simple, and checked", text: "Long or copied sentences are caught automatically and rewritten." },
               { icon: Ear, title: "Accessible by design", text: "Keyboard friendly, readable text, audio and larger-text options." },
               { icon: ShieldCheck, title: "Private and safe", text: "Your materials stay in your account, and you can delete them any time." },
             ].map((b) => (
@@ -184,7 +192,7 @@ export default function LandingPage() {
       <footer className="border-t-2 border-slate-100 px-4 py-8 sm:px-6">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 text-sm text-slate-600 sm:flex-row">
           <Logo />
-          <p>Built for the AccessED Hackathon · Demo data is synthetic</p>
+          <p>Built for the AccessED challenge · Demo data is synthetic · AI-generated content is labelled</p>
         </div>
       </footer>
     </div>

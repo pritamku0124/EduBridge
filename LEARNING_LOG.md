@@ -410,3 +410,271 @@ Prompts, schemas, demo mode, the Studio and the Library didn't change at all. Th
 - Git and GitHub: commit history, branches, pull requests.
 - Deploying online (e.g. Render or Railway for the backend, with PostgreSQL instead of SQLite).
 - Streaming AI responses so long sections appear word by word.
+
+---
+
+## AccessED improvement — Phase 1: Explain in the learner's language (2026-12-07)
+
+### Why
+An audit found that the language choice only affected the Translation section. A learner who reads
+Bangla better than English got the explanation, notes, vocabulary, quiz and audio in English, and the
+audio was hard-coded to an English voice. That left the "Understand" barrier only half removed.
+
+### What we built
+- Every format is now written in the chosen language, with English technical terms kept in brackets.
+  The learner still learns the English words used in class and exams.
+- Vocabulary keeps the English word, pronunciation and example sentence, but explains it in the learner's language.
+- The Simple Explanation has plain-language rules: no copied sentences, about 15 words per sentence or fewer.
+- The audio player uses a voice for that language, and says honestly when the device has none.
+- The "Explain it in" picker is always visible (before, it only appeared for Translation).
+- Saved sessions record `explainLanguage`, the language the content is actually in. Demo mode is always English.
+
+### Files and their roles
+| File | Change |
+|---|---|
+| `backend/src/services/ai/prompts.ts` | `languageRule()` and `PLAIN_RULES` added to every task |
+| `backend/src/services/ai/index.ts` | Sets `explainLanguage`; "translate into English" becomes "unavailable" |
+| `backend/src/services/ai/schemas.ts` | Optional `explainLanguage` field |
+| `backend/src/controllers/learningController.ts` | Retry keeps the session's own language |
+| `frontend/src/utils/language.ts` | NEW: language name → code (`bn-IN`) → installed voice |
+| `frontend/src/components/learning/AudioPlayer.tsx` | Voice per language, loads voices asynchronously, missing-voice notice, splits on "।" |
+| `frontend/src/components/learning/SectionViews.tsx` | `lang` attribute on each section; English parts of vocabulary marked `lang="en"` |
+| `frontend/src/pages/OutputSelectionPage.tsx` | "Explain it in" card |
+| `frontend/src/pages/LearningStudioPage.tsx` | "Explained in Bengali" banner; demo banner says demo content is English |
+| `frontend/src/context/LearningDraftContext.tsx` | Default language English; storage key v3 |
+
+### Key concepts
+- **Backward-compatible data change:** a new optional field. Old rows don't have it, so the code treats them as English. No database migration is needed.
+- **`lang` attribute (WCAG 3.1.2):** tells screen readers and speech voices which language a piece of text is in. It can change inside one card.
+- **Async browser APIs:** `speechSynthesis.getVoices()` can be empty at first; listen for `voiceschanged`.
+
+### Problems and solutions
+- **Problem:** after the change, the test still returned 100% English and `explainLanguage` was missing.
+  **Cause:** old test servers were still running on the same ports. Stopping `npx` didn't stop its child `node` process, so the new server couldn't bind the port and exited, and the OLD code answered.
+  **Fix:** found the process IDs with `netstat -ano`, stopped them, and restarted.
+  **Lesson:** if a change "does nothing", first prove the running program is the code you changed.
+
+### How to test Phase 1
+1. `npm run dev` and log in, then Learn → Use sample text → Continue.
+2. In "Explain it in", choose **Bengali**. Select Simple Explanation, Vocabulary, Quiz and Audio, then Generate.
+3. Expect Bangla text with English terms in brackets, and a teal "Explained in Bengali" banner.
+4. Vocabulary: the word and example sentence are English; the meaning is Bangla.
+5. Audio: on a device with a Bangla voice (most Android phones) it reads Bangla. Otherwise you see the amber "no Bengali voice" notice.
+6. Choose English + Translation: an amber hint appears, and the Translation section says it needs another language.
+
+Measured result (sample chapter, live Gemini): Bengali-script share went from 0% to Simple 78%, Audio 91%, Quiz 85%, Vocabulary 51% (by design).
+
+### What to learn next
+Phase 2: automatically check that the "simple" output really is simple (sentence length, copying from the source), and add a Bangla demo pack so the demo works with no internet.
+
+---
+
+## AccessED improvement — Phase 2: Plainness guardrail and offline Bangla demo pack (2026-12-07)
+
+### Why
+- A prompt only ASKS the AI for plain language. In the audit, the "simple" output copied the source word for word. We now CHECK it with ordinary code.
+- Gemini's free tier returned "503 busy" during testing, even after 4 automatic retries. A demo that depends on the internet can fail in front of judges.
+
+### What we built
+- **Plainness guardrail** for Simple Explanation and Audio: measure the average sentence length, very long sentences (over 25 words), and sentences that copy 8+ words in a row from the source. If the output fails, ask the AI once more, naming the copied sentences, and keep the plainer attempt. If the rewrite fails because the AI is busy, the first answer is kept.
+- **Prepared Bengali pack** for the sample chapter (all 7 formats). Choosing Bengali works with no key and no internet: 25 ms instead of about 20 s.
+- Honest labels: the demo banner says the Bengali pack was AI-generated in advance and checked by hand.
+
+### Files and their roles
+| File | Change |
+|---|---|
+| `backend/src/utils/readability.ts` | NEW: `measurePlainness()`, pure functions with no AI and no database |
+| `backend/src/services/ai/generators.ts` | `generatePlain()`: generate → measure → maybe rewrite → keep the better one |
+| `backend/src/services/ai/demoPackBengali.ts` | NEW: the reviewed Bengali pack |
+| `backend/src/services/ai/demoContent.ts` | Serves prepared packs; `demoExplainLanguage()` |
+| `backend/src/services/ai/index.ts` | Demo `explainLanguage` comes from `demoExplainLanguage()` |
+| `frontend/src/pages/LearningStudioPage.tsx` | Accurate demo banner for each pack |
+
+### Key concepts
+- **Guardrail:** verify AI output with deterministic code instead of trusting it. Cheap, predictable, and explainable to judges.
+- **Shingles (n-grams):** every run of 8 consecutive words. If the source and the output share one, a phrase was copied.
+- **Testing with a fake:** to test the retry logic without the network, we replaced the AI module with a fake that returns a "bad" answer and then a "good" one. Fakes make tests fast and repeatable.
+- **Unicode normalization (NFC):** some letters, like Bangla য়, can be stored as one code point or as two, yet look identical. Normalize both texts before comparing or searching.
+- **Review AI content before it ships:** the review found typos, an inconsistent term, a technical slip (calling the ADC a "pin"), and an invented example labelled "from your material".
+
+### Problems and solutions
+- **The threshold was too lenient:** the first version allowed one copied sentence, so the audit's copied sentence passed. Zero copies are now allowed. Lesson: test a check against the exact case it was built for.
+- **The `grep -v "e.g."` surprise:** in grep, `.` means any character, so the pattern also matched "Bengali" and hid lines. Use `grep -F` for plain text.
+- **The fake couldn't replace a module export:** tsx makes exports read-only. We intercepted `require("./llm")` instead.
+- **A fix script found 0 matches:** Unicode normalization (above). The script was built to fail loudly instead of silently skipping, which is how we noticed.
+- **The live AI returned 503 busy:** Google's free tier was overloaded. The app showed a friendly error. This is the reason the offline pack exists.
+
+### How to test Phase 2
+1. **Offline Bangla:** in `backend/.env`, temporarily put `#` in front of the `GEMINI_API_KEY` line and save. The server reloads by itself.
+   Learn → Use sample text → Explain it in **Bengali** → select everything → Generate. Expect an instant Bangla pack and the amber demo banner mentioning the prepared Bengali pack.
+   Remove the `#` afterwards and save.
+2. **Guardrail:** with the key on, generate a Simple Explanation. If the AI's first answer is not plain enough, the backend terminal prints `Plainness check failed ... asking for a rewrite`.
+
+### What to learn next
+Phase 3: the Bridge view. The original English paragraph next to a simple explanation in the learner's language, reusing `measurePlainness()` to show the difference.
+
+---
+
+## AccessED improvement — Phase 3: The Bridge view (2026-12-07)
+
+### Why
+The most memorable demo moment: the learner keeps the English text they'll be examined on, with a
+simple version in their own language beside each paragraph, and can tap any hard English word.
+It builds skill instead of replacing the original, which sets it apart from "translate the whole document" apps.
+
+### What we built
+- A new format, **Bridge**, listed first. One row per paragraph: the English original next to a simple version (stacked on phones).
+- Highlighted English terms are buttons: tap, or Tab + Enter, to see the meaning in the learner's language.
+- "Listen in English" and "Listen in Bengali" buttons on every row, with a message if the device has no voice for that language.
+- A "Show the English original" switch for learners who only want the simple side.
+- A Bengali Bridge in the offline demo pack.
+
+### Files and their roles
+| File | Change |
+|---|---|
+| `backend/src/utils/text.ts` | `splitParagraphs()`: joins PDF line breaks, cuts very long paragraphs at sentence ends, merges headings into the next paragraph |
+| `backend/src/services/ai/schemas.ts` | `bridgeAiSchema` (what the AI returns) vs `bridgeSchema` (what we store) |
+| `backend/src/services/ai/prompts.ts` | `TASKS.bridge` |
+| `backend/src/services/ai/generators.ts` | `generateBridge()`; `generatePlain()` generalized so Bridge reuses the Phase 2 guardrail |
+| `backend/src/services/ai/geminiClient.ts` | Logs 429 errors, so "busy" and "quota used up" can be told apart |
+| `frontend/src/components/learning/BridgeView.tsx` | NEW: the view, `findTermRanges()`, accessible term buttons |
+| `frontend/src/utils/browser.ts` | `speak()` takes a language and reports a missing voice |
+| `frontend/src/utils/outputs.ts`, `types/*` | Registers the format |
+
+### Key concepts
+- **Two schemas for one feature:** the AI returns only paragraph NUMBERS plus explanations, and the server attaches the original text. The AI can never change the learner's own words.
+- **Validate AI output against reality:** a "term" is kept only if it really appears in its paragraph.
+- **Accessible disclosure pattern:** `<button aria-expanded>` plus an `aria-live` region, instead of hover tooltips that phones and keyboards can't use.
+- **Server-side rendering as a test:** `renderToStaticMarkup()` turns a React component into HTML, so markup and ARIA attributes can be checked without a browser.
+- **The type system as a checklist:** adding `bridge` to the formats made TypeScript flag the demo pack until it had a Bridge too.
+
+### Problems and solutions
+- **502 with an empty log:** the cause was a 429 from Gemini, but the client didn't log 429s. Added logging, then read the real message: **daily free quota exceeded**.
+- **The logging didn't appear at first:** the test server ran `tsx` without `watch`, so it didn't reload. Restarted it (the same lesson as Phase 1).
+- **A wrong guess:** I assumed the sign-up rate limit; the real cause was a test name under 2 characters. Check before assuming.
+- **The quota was used up:** so the Bengali Bridge demo content was written by Claude (an AI assistant) and term-checked by script (disclosed in the file). Bridge logic was tested with a fake AI. **A live test of the Bridge prompt is still to do** after the quota resets.
+
+### How to test Phase 3
+- **Offline (works now):** comment out `GEMINI_API_KEY` in `backend/.env`, then run `npm run dev`. Learn → sample → Explain it in **Bengali** → **Bridge** → Generate.
+  Tap underlined words, press Tab to move between them, try "Listen", and untick "Show the English original". Narrow the browser window to see the phone layout.
+- **Live (after the quota resets):** with the key on, choose Bridge in Bengali and English. Check that each simple paragraph matches its original, and that underlined words make sense.
+
+### What to learn next
+Phase 4: before/after evidence. The same questions before and after studying, plus a reading-level comparison using `measurePlainness()`.
+
+---
+
+## AccessED improvement — Phase 4: Before/after evidence (2026-12-07)
+
+### Why
+The competition asks for "a concrete before-and-after improvement". Claims aren't evidence; measurements are.
+Phase 4 adds two kinds, and uses no extra AI calls (the Gemini quota was used up).
+
+### What we built
+- **Reading load panel** on the Bridge: average sentence length, sentences over 25 words, and Flesch Reading Ease (English only), for the original vs the simple version.
+  Sample chapter: Flesch 16 ("very difficult"), 19.5 words per sentence, 4 long sentences. The Bengali Bridge averages 10 words per sentence.
+- **Before/after check:** read the English original → answer 3 questions (answers hidden) → study → the same questions again → "Before 1/3 → After 3/3".
+  It reuses the pack's own Quiz questions. The server grades, and each phase can be taken once per pack (a database unique rule).
+- **`npm run evidence`:** anonymous totals for the submission (learners, average before and after, by language), with the honest limits printed next to the numbers.
+- On the selection page, choosing Bridge without Quiz offers a one-click "Add Quiz".
+
+### Files and their roles
+| File | Change |
+|---|---|
+| `backend/prisma/schema.prisma` | NEW `ComprehensionCheck` table, `@@unique([sessionId, phase])`, cascades on account or pack delete |
+| `backend/src/controllers/checkController.ts` | NEW: `GET /api/checks/:sessionId`, `POST /api/checks` |
+| `backend/scripts/evidence.ts` | NEW: the anonymous evidence report (`npm run evidence`) |
+| `frontend/src/components/learning/ComprehensionCheck.tsx` | NEW: the 3-step check with native radio buttons |
+| `frontend/src/utils/readingStats.ts` | NEW: sentence statistics, syllable estimate, Flesch formula |
+| `frontend/src/components/learning/BridgeView.tsx` | Reading load table |
+| `frontend/src/pages/LearningStudioPage.tsx`, `OutputSelectionPage.tsx` | Show the check; "Add Quiz" hint |
+
+### Key concepts
+- **Database-enforced rules:** a unique index makes the database refuse a second "before" (Prisma error `P2002` → HTTP 409). This holds even if the frontend has a bug.
+- **Experiment design basics:** hide the answers in the pre-test; use the same questions before and after; name the weakness (the practice effect) instead of hiding it.
+- **Native form controls first:** `<input type="radio">` in `<fieldset>`/`<legend>` gives keyboard arrows and screen-reader support for free.
+- **Additive schema change:** a new table changes no existing data. `dev.db` was backed up first anyway (`prisma/dev.backup-before-phase4.db`, which is git-ignored because it ends in `.db`).
+
+### Problems and solutions
+- **The QuizPlayer reveals each answer immediately**, which would spoil the "before" check. Built a separate form instead of reusing it.
+- **The Prisma "update available" box hid the `db push` result.** Verified by querying the table list directly instead of trusting output that wasn't shown.
+- **The backup name wasn't git-ignored** (`*.db` didn't match `dev.db.backup-…`). Renamed it to end in `.db`.
+
+### How to test Phase 4
+1. `npm run dev` (offline demo works). Learn → sample → Bengali → **Bridge + Quiz** → Generate.
+2. In the Studio, check the "Reading load" table at the top of the Bridge.
+3. Do Step 1 (answers hidden) → study → "I've studied. Check me again" → see Before → After, then "Show the answers".
+4. Reload the page: the results stay, and the check can't be retaken.
+5. `npm run evidence`: the demo account is skipped. Use `npm run evidence:all` to include the demo account and see your own test.
+
+### What to learn next
+Phase 5: the story. One name, one defined learner, AI disclosure, limitations, and a 3-minute demo script that uses these numbers.
+
+---
+
+## AccessED improvement — Phase 5: The story, transparency and the demo (2026-12-07)
+
+### Why
+Judges spend 2–3 minutes per project. Without one clear learner, barrier and before/after, even good engineering reads as "another AI study app".
+The competition also requires disclosure of AI help, libraries, datasets, pre-existing work and limitations.
+
+### What we did
+- **One name:** every visible "LearnBridge" became **EduBridge** (UI, page titles, AI system prompt, package names, logo label).
+  Internal browser storage keys (`lb_…`) were kept, so existing logins and settings still work.
+  The new demo login is `demo@edubridge.test` / `edubridge-demo-2026` (`npm run seed` added it; the old login still works).
+- **Landing page:** opens with the learner's problem and a real Bridge example (an English sentence, an underlined term, its Bangla meaning and the simple Bangla version).
+  The XP card became "Before and after, in your own numbers".
+- **`SUBMISSION.md` (NEW):** written for judges, with one section per requirement (learner, task, barrier, Bridge, before/after table, accessibility, build, disclosure, limitations).
+  Every claim was checked against a measurement; unverifiable items are marked `⚠️ TODO` for the developer.
+- **README:** a new opening, 8 formats, demo mode with the Bengali pack, a free-quota warning, accessibility without a compliance claim, the new API and commands.
+- **DEMO_SCRIPT.md:** rewritten as a 3-minute, learner-centred walkthrough recorded in demo mode, with an honest evidence slide.
+
+### Key concepts
+- **Audience-first writing:** the README serves people running the code; SUBMISSION.md serves judges. Different readers, different documents.
+- **Claims must match evidence:** two of our own numbers were wrong in the first draft (the Bengali-percentage range was too narrow, and the Bridge figures came from the prepared pack, not live AI). Re-measuring before publishing caught both.
+- **Don't overclaim accessibility:** "follows WCAG practices" is honest; "WCAG compliant" needs a real audit.
+- **Markdown tables and `|`:** a bare pipe inside a table cell splits the cell. Reword it or escape it.
+
+### How to check Phase 5
+1. `npm run dev` → the landing page shows the Bridge example. Log in with `demo@edubridge.test` / `edubridge-demo-2026`.
+2. Read SUBMISSION.md as if you were a judge. Resolve every `⚠️ TODO` (search for it). There are 10.
+3. Rehearse DEMO_SCRIPT.md with a timer. Aim for under 3:00.
+
+### What to learn next
+Phase 6: reliability and polish. Quiz arrow keys, Bangla text from photos, and the deployment or recording checklist.
+
+## AccessED improvement — Phase 6: Reliability (2026-12-07)
+
+### Why
+A judge's laptop, a slow network or an empty AI quota can break a live demo.
+Automated checks catch these problems before the judges see them. They also prove that the claims in SUBMISSION.md still hold after later changes.
+
+### What we did
+- **Quiz keyboard fix:** the quiz options were `<button role="radio">`. That pretends to be a radio button but lacks arrow-key support.
+  They are now real `<input type="radio">` elements inside labels, so the browser provides arrow keys and screen-reader announcements for free.
+  `useId` gives each quiz its own radio group name.
+- **`npm test` (NEW):** 26 automated tests in `backend/tests/` and `frontend/tests/`.
+  They cover the plainness guardrail, Bridge merging and term filtering, demo-pack integrity and the reading-load maths.
+- **Dependency injection:** `generators.ts` takes an optional `generate` function in `Options`.
+  Normally it is the real AI; tests pass a **fake AI** that returns prepared answers and records what it was asked.
+  So the tests check *our* logic with no network and no quota.
+- **`npm run preflight` (NEW):** a read-only demo-day checklist (`backend/scripts/preflight.ts`).
+  It checks `.env` and JWT, the AI mode and key format, the database, the comprehension-check table, the demo account, all 8 Bengali demo formats, and whether the builds are up to date.
+  It prints ✅/⚠️/❌ with a fix and exits with code 1 if anything would break the demo.
+- **Dropped on purpose:** Bangla OCR (text from photos). Too big and too risky this close to the deadline.
+
+### Key concepts
+- **Unit test:** a small program that runs a piece of your code with known input and checks the output (`assert`). Node has a built-in runner (`node:test`); `tsx --test` lets it run TypeScript.
+- **Test the failure path too:** we ran preflight against a database without the demo account to confirm it really prints ❌ and exits with 1. A checker that never fails proves nothing.
+- **Exit codes:** 0 means success, anything else means failure. Scripts and CI read this number, not the text.
+- **Why preflight reads `.env` before importing app code:** `env.ts` stops the process on a bad JWT_SECRET. Checking first lets us print a helpful fix instead of dying silently.
+- **Globs on Windows:** `cmd.exe` doesn't expand `tests/*.test.ts`, but Node's test runner expands it itself, so the same script works everywhere.
+
+### How to check Phase 6
+1. From the project root, run `npm test`. Expect `pass 26` and `fail 0`. The "Plainness check failed…" lines are expected: the tests feed the guardrail a deliberately copied answer.
+2. Run `npm run preflight`. Expect ✅ lines and "Ready for the demo." Two ⚠️ build lines only mean you changed code since the last `npm run build`.
+3. Break something on purpose, for example temporarily rename `samples/microcontrollers.txt`, then run preflight again. You should see ❌ and a fix. Rename it back.
+4. In the Learning Studio, Tab into a quiz and use the arrow keys to move between options.
+
+### What to learn next
+Real-world checks that code can't do: the Bangla voice on your phone, a fluent Bangla reader reviewing the demo pack, a small learner trial for `npm run evidence`, and the ⚠️ TODOs in SUBMISSION.md.

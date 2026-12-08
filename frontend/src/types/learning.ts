@@ -58,7 +58,19 @@ export interface TranslationData {
   note: string;
 }
 
+/** One Bridge row: the learner's original paragraph, a simple version, and tappable terms. */
+export interface BridgeParagraph {
+  original: string;
+  plain: string;
+  terms: { term: string; meaning: string }[];
+}
+export interface BridgeData {
+  paragraphs: BridgeParagraph[];
+  note: string;
+}
+
 export interface OutputDataMap {
+  bridge: BridgeData;
   simple: SimpleData;
   notes: NotesData;
   audio: AudioData;
@@ -123,5 +135,5 @@ export interface LearningSession extends SessionSummary {
   materialId: string;
   title: string;
   fileType: SourceKind;
-  content: { language: string; sections: Partial<Record<OutputType, SectionResult>> };
+  content: { language: string; explainLanguage?: string; sections: Partial<Record<OutputType, SectionResult>> };
 }

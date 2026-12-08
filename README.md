@@ -1,22 +1,33 @@
-# LearnBridge
+# EduBridge
 
-**Understand Anything. Learn Your Way.** A gamified, personalized learning platform built for the **AccessED Hackathon**.
+**Understand English textbooks in your own language, without losing the English words you'll be examined on.**
+Built for the **AccessED** challenge (direction: *Understand*).
 
-Students upload difficult study material (a PDF, a photo of a textbook page, or pasted text) and choose **exactly** how they want it explained. LearnBridge generates **only the formats they select**:
+**Who it's for:** students who learned in one language (for example Bangla) but now study in English.
+They can handle the ideas; the dense academic English is what stops them.
+
+**What it does:** a student uploads a chapter (PDF, a photo of the page, or pasted text) and chooses **"Explain it in: Bengali"** (or one of 13 other languages).
+The **Bridge** shows each original English paragraph beside a simple version in their language. Hard English words are underlined, and tapping one shows its meaning.
+A 3-question **before/after check** shows whether it helped.
+
+➡️ **Judges:** the full story, evidence, limitations and AI disclosure are in **[SUBMISSION.md](SUBMISSION.md)**. The 3-minute walkthrough is in [DEMO_SCRIPT.md](DEMO_SCRIPT.md).
+
+The student chooses formats, and EduBridge generates **only those**, all written in the chosen language with English technical terms kept in brackets:
 
 | Format | What the student gets |
 |---|---|
-| Simple Explanation | Step-by-step, plain-language explanation with key terms |
+| **Bridge** | Each English paragraph beside a simple version in their language; tap underlined words for meanings; a "Reading load" comparison |
+| Simple Explanation | Step-by-step, plain-language explanation with key terms (checked automatically for long or copied sentences) |
 | Notes | Structured revision notes, definitions, exam takeaways |
-| Audio | A narration read aloud by the browser (play/pause/speed + transcript) |
-| Examples | Real-life examples, clearly labelled "from your material" or "extra" |
-| Quiz | Multiple-choice questions with instant feedback, graded by the server |
-| Vocabulary | Difficult words, simple meanings, pronunciation, example sentences |
-| Translation | The material in 14 languages (Hindi, Tamil, Spanish, …) |
+| Audio | A narration read aloud in their language by the device's voice (play/pause/speed + highlighted transcript) |
+| Examples | Real-life examples, labelled "from your material" or "extra" |
+| Quiz | Multiple-choice questions with instant feedback, graded by the server. With the Bridge, its first 3 questions power the before/after check |
+| Vocabulary | Difficult English words: pronunciation, meaning in their language, an English example sentence |
+| Translation | A full translation of the material |
 
-Then they practise, earn XP, keep a daily streak, and unlock badges.
+Practice is also rewarded with XP, a daily streak and badges.
 
-**Core flow:** Upload → Select → Generate only selected outputs → Understand → Practise → Track progress.
+**Core flow:** Upload → choose language and formats → read across the Bridge → check yourself before and after.
 
 ---
 
@@ -48,13 +59,15 @@ It's safe to run again; it never overwrites your data or keys.
 
 | Email | Password |
 |---|---|
-| `demo@learnbridge.test` | `learnbridge-demo-2026` |
+| `demo@edubridge.test` | `edubridge-demo-2026` |
+
+(Databases created before the rename also still have the older `demo@learnbridge.test` / `learnbridge-demo-2026` login.)
 
 ---
 
 ## Turning on real AI generation
 
-The AI runs **only on the backend**, so keys never reach the browser. Without a key, LearnBridge runs in a clearly labelled **demo mode**.
+The AI runs **only on the backend**, so keys never reach the browser. Without a key, EduBridge runs in a clearly labelled **demo mode**.
 
 ### Option A: Google Gemini (free tier, default)
 1. Get a key at https://aistudio.google.com/apikey (Google account → **Create API key**).
@@ -67,10 +80,15 @@ The AI runs **only on the backend**, so keys never reach the browser. Without a 
 ### Option B: Anthropic Claude (paid)
 Set `ANTHROPIC_API_KEY="sk-ant-…"` and `AI_PROVIDER="claude"` in `backend/.env`, then save.
 
-### Demo mode (no key)
-- The built-in **Microcontrollers** sample gets a prepared demo pack for all 7 formats (translation in Hindi only).
+### Demo mode (no key, or no internet)
+- The built-in **Microcontrollers** sample works fully in **Bengali**: all 8 formats, including the Bridge, from a prepared pack.
+  That pack was AI-generated in advance and corrected by hand, and the app says so.
+- In **English** the sample gets a hand-written pack for every format except the Bridge (which needs AI), plus a Hindi translation.
 - Other material only gets what can be built directly from its own text: notes, a fill-in-the-blank quiz, a word list, and read-aloud text.
-- Demo sessions show a **Demo mode** banner and a **Demo** tag. They're never presented as AI output.
+- Demo sessions show a **Demo mode** banner and a **Demo** tag.
+
+> **Free-tier quota:** Gemini's free daily quota is small. It ran out during our testing after about 40 requests, and one full pack uses about 8.
+> If you see "today's free limit was reached", wait for the quota to reset, or use demo mode. Don't test heavily right before a live demo.
 
 ---
 
@@ -121,7 +139,7 @@ All XP is decided **on the server**, and each activity is rewarded **once**:
 
 **Badges:** First Lesson · Five-Day Streak · Quiz Champion (100%) · Vocabulary Explorer (3 vocabulary sections) · Consistent Learner (10 sections).
 
-**Streaks:** a missed day quietly restarts the streak at 1. Your longest streak is always kept, and LearnBridge never shames a student for missing a day.
+**Streaks:** a missed day quietly restarts the streak at 1. Your longest streak is always kept, and EduBridge never shames a student for missing a day.
 
 ---
 
@@ -129,9 +147,12 @@ All XP is decided **on the server**, and each activity is rewarded **once**:
 
 - Keyboard navigable with visible focus rings, plus a "Skip to main content" link.
 - Every button, input and image is labelled for screen readers. Each page has its own title.
-- Brand colours meet WCAG AA contrast for text. States (selected, correct, locked) use icons and text, never colour alone.
+- Text colours were chosen to meet WCAG AA contrast. States (selected, correct, locked) use icons and text, never colour alone.
+- **Bridge:** underlined terms are real buttons (`aria-expanded`), and meanings appear in a live region. The quiz and the before/after check use native radio buttons, so arrow keys and screen readers work as expected.
+- **Languages:** every section carries the right `lang` attribute, and the English words inside a Bangla card are marked `lang="en"`, so screen readers switch pronunciation.
 - **Profile → Accessibility:** larger text, high contrast, easier reading spacing, reduce motion.
-- Audio always comes with a highlighted transcript. Translations set the `lang` attribute for screen readers.
+- Audio always comes with a highlighted transcript, and uses a voice for the chosen language. If the device has none, the app says so.
+- **Not yet verified:** no independent audit or real screen-reader user testing has been done, so we don't claim WCAG compliance. See [SUBMISSION.md](SUBMISSION.md) → Limitations.
 
 ## Privacy and security
 
@@ -164,11 +185,15 @@ All XP is decided **on the server**, and each activity is rewarded **once**:
 
 ```
 EduBridge/
-├── package.json          root scripts: setup, dev, build, start, seed
+├── SUBMISSION.md         for judges: learner, barrier, evidence, limitations, disclosure
+├── DEMO_SCRIPT.md        the 3-minute walkthrough
+├── package.json          root scripts: setup, dev, build, start, seed, test, preflight, evidence
 ├── scripts/setup-env.js  creates backend/.env with a random secret
 ├── samples/              files to try uploading
 ├── backend/
 │   ├── prisma/           schema.prisma (database tables), seed.ts (demo data)
+│   ├── scripts/          evidence.ts (before/after report), preflight.ts (demo-day check)
+│   ├── tests/            automated tests (a fake AI, so no quota is used)
 │   └── src/
 │       ├── server.ts     security headers, API, serves the built website
 │       ├── config/       .env loading (AI settings live-reload), Prisma client
@@ -217,6 +242,8 @@ All routes are under `/api`. "✓" means the request needs the header `Authoriza
 | GET | `/progress` | ✓ | XP, streak, weekly chart, accuracy, history, badges |
 | POST | `/progress/xp` | ✓ | `{ activity: "audio_listened", sessionId }`: verified, rewarded once |
 | GET | `/progress/achievements` | ✓ | Unlocked badges |
+| GET | `/checks/:sessionId` | ✓ | Before/after check: available?, and results so far |
+| POST | `/checks` | ✓ | `{ sessionId, phase, answers }` (phase is `"before"` or `"after"`): graded by the server, once per phase |
 
 ## Commands
 
@@ -227,6 +254,10 @@ All routes are under `/api`. "✓" means the request needs the header `Authoriza
 | `npm run build` | Production build of both |
 | `npm start` | Run the production build on port 4000 |
 | `npm run seed` | (Re)create the demo account and sample material if missing |
+| `npm test` | 26 automated tests: plainness guardrail, Bridge merging, demo pack, reading maths. No AI calls |
+| `npm run preflight` | Demo-day checklist: settings, database, demo account, demo pack, builds. ✅/⚠️/❌ with a fix for each |
+| `npm run evidence` | Anonymous before/after results for the submission (skips the demo account) |
+| `npm run evidence:all` | The same, including the demo account (for testing) |
 | `npm run db:studio --prefix backend` | Browse the database visually |
 
 ## Environment variables (`backend/.env`)

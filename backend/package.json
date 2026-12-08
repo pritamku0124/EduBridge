@@ -1,5 +1,5 @@
 {
-  "name": "learnbridge-backend",
+  "name": "edubridge-backend",
   "version": "0.1.0",
   "private": true,
   "type": "commonjs",
@@ -9,7 +9,11 @@
     "start": "node dist/server.js",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
-    "seed": "tsx prisma/seed.ts"
+    "seed": "tsx prisma/seed.ts",
+    "evidence": "tsx scripts/evidence.ts",
+    "evidence:all": "tsx scripts/evidence.ts --include-demo-account",
+    "test": "tsx --test tests/*.test.ts ../frontend/tests/*.test.ts",
+    "preflight": "tsx scripts/preflight.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

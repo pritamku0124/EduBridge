@@ -21,9 +21,11 @@ interface Props {
   onQuizComplete?: (answers: number[]) => void;
   quizResultNote?: string;
   onAudioFinished?: () => void;
+  /** Language of the explaining sections (everything except Translation). */
+  language: string;
 }
 
-export function StudioSection({ type, result, materialTitle, completed, onComplete, onRetry, onQuizComplete, quizResultNote, onAudioFinished }: Props) {
+export function StudioSection({ type, result, materialTitle, completed, onComplete, onRetry, onQuizComplete, quizResultNote, onAudioFinished, language }: Props) {
   const o = OUTPUT_BY_ID[type];
   const [busy, setBusy] = useState<"complete" | "retry" | null>(null);
   const [flash, setFlash] = useState("");
@@ -79,7 +81,7 @@ export function StudioSection({ type, result, materialTitle, completed, onComple
           )}
 
           {result?.status === "ready" && (
-            <SectionContent type={type} data={result.data} onQuizComplete={onQuizComplete} quizResultNote={quizResultNote} onAudioFinished={onAudioFinished} />
+            <SectionContent type={type} data={result.data} language={language}onQuizComplete={onQuizComplete} quizResultNote={quizResultNote} onAudioFinished={onAudioFinished} />
           )}
         </div>
 

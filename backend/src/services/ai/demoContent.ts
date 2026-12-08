@@ -2,13 +2,15 @@
 // saved with isDemo = true and the app shows a "Demo mode" banner, so demo content is
 // never presented as real AI generation.
 //
-//  • The built-in Microcontrollers sample gets a hand-written pack for every format.
+//  • The built-in Microcontrollers sample gets a hand-written English pack for every format,
+//    plus a prepared Bengali pack (AI-generated in advance, then reviewed: see demoPackBengali.ts).
 //  • Other material gets only what can honestly be EXTRACTED from the text itself
 //    (notes, a fill-in-the-blank quiz, a word list, read-aloud text). Formats that need
 //    real understanding (explanations, examples, translation) are marked "unavailable".
 import type { OutputType } from "../../utils/constants";
 import type { SourceDoc } from "./shared";
 import type { OutputData, SectionResult } from "./schemas";
+import { SAMPLE_PACK_BENGALI } from "./demoPackBengali";
 
 const SAMPLE_MARKER = "A microcontroller (MCU) is a compact integrated circuit";
 
@@ -17,9 +19,9 @@ export function isBuiltInSample(text: string): boolean {
 }
 
 // ---------------------------------------------------------------------------
-// Hand-written pack for the built-in sample (written by the LearnBridge team)
+// Hand-written pack for the built-in sample (written by the EduBridge team)
 // ---------------------------------------------------------------------------
-const SAMPLE_PACK: Omit<OutputData, "translation"> & { translationHindi: OutputData["translation"] } = {
+const SAMPLE_PACK: Omit<OutputData, "translation" | "bridge"> & { translationHindi: OutputData["translation"] } = {
   simple: {
     title: "Microcontrollers made simple",
     overview:
@@ -112,11 +114,23 @@ const SAMPLE_PACK: Omit<OutputData, "translation"> & { translationHindi: OutputD
   },
 };
 
+/** Languages with a prepared pack for the sample (everything explained in that language). */
+const PREPARED_PACKS: Partial<Record<string, OutputData>> = { Bengali: SAMPLE_PACK_BENGALI };
+
+/** The language demo content for this material is actually written in. */
+export function demoExplainLanguage(source: SourceDoc, language: string): string {
+  return isBuiltInSample(source.text) && PREPARED_PACKS[language] ? language : "English";
+}
+
 function sampleSection(output: OutputType, language: string): SectionResult {
+  const prepared = PREPARED_PACKS[language];
+  if (prepared) return { status: "ready", data: prepared[output] };
   if (output === "translation") {
     if (language === "Hindi") return { status: "ready", data: SAMPLE_PACK.translationHindi };
-    return { status: "unavailable", message: `Demo mode includes a Hindi translation only. Add an AI key to translate into ${language}.` };
+    return { status: "unavailable", message: `Demo mode includes Hindi and Bengali translations only. Add an AI key to translate into ${language}.` };
   }
+  // The English pack is hand-written; we don't slip AI-made text into it, so no English Bridge in demo mode
+  if (output === "bridge") return { status: "unavailable", message: NEEDS_AI.bridge };
   return { status: "ready", data: SAMPLE_PACK[output] };
 }
 
@@ -124,6 +138,7 @@ function sampleSection(output: OutputType, language: string): SectionResult {
 // Extractive fallback for any other material (no understanding, just the text itself)
 // ---------------------------------------------------------------------------
 const NEEDS_AI: Record<string, string> = {
+  bridge: "The Bridge needs the AI. In demo mode it's only available for the built-in Microcontrollers sample in Bengali.",
   simple: "Simple explanations need the AI. In demo mode this is only available for the built-in Microcontrollers sample.",
   examples: "Examples need the AI. In demo mode this is only available for the built-in Microcontrollers sample.",
   translation: "Translation needs the AI. In demo mode this is only available (in Hindi) for the built-in Microcontrollers sample.",

@@ -66,7 +66,24 @@ export const translationSchema = z.object({
   note: z.string(),
 });
 
+const termSchema = z.object({ term: z.string(), meaning: z.string() });
+
+/**
+ * Bridge, part 1: what the AI returns. Only the paragraph NUMBER, never the original text,
+ * so the AI can't change the learner's original words (and we don't pay for re-typing them).
+ */
+export const bridgeAiSchema = z.object({
+  paragraphs: z.array(z.object({ index: z.number().int(), plain: z.string(), terms: z.array(termSchema) })),
+});
+
+/** Bridge, part 2: what we store and show. The server adds `original` from the material itself. */
+export const bridgeSchema = z.object({
+  paragraphs: z.array(z.object({ original: z.string(), plain: z.string(), terms: z.array(termSchema) })),
+  note: z.string(),
+});
+
 export const OUTPUT_SCHEMAS = {
+  bridge: bridgeSchema,
   simple: simpleSchema,
   notes: notesSchema,
   audio: audioSchema,
@@ -85,6 +102,13 @@ export type SectionResult =
   | { status: "unavailable"; message: string };
 
 export interface GeneratedContent {
+  /** The language the student chose (also the Translation target). */
   language: string;
+  /**
+   * The language the explaining sections (simple, notes, audio, examples, quiz, vocabulary meanings)
+   * were actually written in. Demo mode only has English content. Missing in sessions saved before
+   * this field existed: those were always English.
+   */
+  explainLanguage?: string;
   sections: Partial<Record<OutputType, SectionResult>>;
 }

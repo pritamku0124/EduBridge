@@ -1,4 +1,4 @@
-// "Pip" — LearnBridge's original mascot: a friendly sprout (learning = growing).
+// "Pip" — EduBridge's original mascot: a friendly sprout (learning = growing).
 // Pure SVG, so it is sharp at any size and needs no image files.
 import type { ReactNode } from "react";
 

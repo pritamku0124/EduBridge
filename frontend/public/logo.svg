@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="LearnBridge logo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="EduBridge logo">
   <rect width="64" height="64" rx="16" fill="#58b52a"/>
   <path d="M10 42c6-14 14-20 22-20s16 6 22 20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
   <path d="M18 42v-8M32 42V24M46 42v-8" stroke="#fff" stroke-width="4" stroke-linecap="round"/>

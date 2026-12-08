@@ -8,7 +8,7 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
-const DEMO = { name: "Asha Demo", email: "demo@learnbridge.test", password: "learnbridge-demo-2026" }; // synthetic demo account
+const DEMO = { name: "Asha Demo", email: "demo@edubridge.test", password: "edubridge-demo-2026" }; // synthetic demo account
 const SAMPLE_TITLE = "Microcontrollers: An Introduction";
 
 async function main() {

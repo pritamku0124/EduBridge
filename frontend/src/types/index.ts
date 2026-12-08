@@ -1,7 +1,7 @@
 // Shared TypeScript types: the "shape" of data moving around the frontend.
 
 /** The seven learning formats a student can pick. */
-export type OutputType = "simple" | "notes" | "audio" | "examples" | "quiz" | "vocabulary" | "translation";
+export type OutputType = "bridge" | "simple" | "notes" | "audio" | "examples" | "quiz" | "vocabulary" | "translation";
 
 export interface ProgressSummary {
   totalXP: number;

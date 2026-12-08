@@ -47,7 +47,7 @@ if (fs.existsSync(INDEX_HTML)) {
 app.use(errorHandler); // must be registered LAST
 
 app.listen(env.port, env.host, () => {
-  console.log(`LearnBridge API running on http://localhost:${env.port}`);
+  console.log(`EduBridge API running on http://localhost:${env.port}`);
   if (fs.existsSync(INDEX_HTML)) console.log(`Website (production build) on http://localhost:${env.port}`);
   console.log(aiModeSummary());
 });

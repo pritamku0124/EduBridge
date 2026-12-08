@@ -6,7 +6,7 @@ import { activeAi, aiEnabled, aiStatusNote } from "../config/env";
 import { authRoutes } from "./authRoutes";
 import { materialRoutes } from "./materialRoutes";
 import { learningRoutes } from "./learningRoutes";
-import { progressRoutes, quizRoutes } from "./quizProgressRoutes";
+import { checkRoutes, progressRoutes, quizRoutes } from "./quizProgressRoutes";
 
 export const apiRouter = Router();
 
@@ -21,6 +21,7 @@ apiRouter.use("/materials", materialRoutes);
 apiRouter.use("/learning", learningRoutes);
 apiRouter.use("/quiz", quizRoutes);
 apiRouter.use("/progress", progressRoutes);
+apiRouter.use("/checks", checkRoutes);
 
 // Unknown /api/... path -> JSON 404 instead of an HTML page
 apiRouter.use((_req, res) => {

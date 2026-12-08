@@ -25,6 +25,7 @@ model User {
   progress     UserProgress?
   achievements Achievement[]
   xpEvents     XpEvent[]
+  checks       ComprehensionCheck[]
 }
 
 model LearningMaterial {
@@ -56,7 +57,28 @@ model LearningSession {
   user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   material     LearningMaterial  @relation(fields: [materialId], references: [id], onDelete: Cascade)
   quizAttempts QuizAttempt[]
+  checks       ComprehensionCheck[]
 
+  @@index([userId])
+}
+
+// Before/after self-check: the same questions answered before and after studying a pack.
+// This is EduBridge's evidence that the Bridge helps. Only scores are stored (no answers, no names).
+model ComprehensionCheck {
+  id        String   @id @default(cuid())
+  userId    String
+  sessionId String
+  phase     String // "before" | "after"
+  score     Int
+  total     Int
+  createdAt DateTime @default(now())
+
+  user    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session LearningSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  // Each phase can be taken ONCE per pack, enforced by the database itself,
+  // so retaking can't inflate the evidence.
+  @@unique([sessionId, phase])
   @@index([userId])
 }
 

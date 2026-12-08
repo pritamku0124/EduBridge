@@ -45,7 +45,7 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
   try {
     res = await fetch(`/api${path}`, { method: options.method ?? "GET", headers, body });
   } catch {
-    throw new ApiError("Can't reach LearnBridge right now. Check your connection and try again.", 0);
+    throw new ApiError("Can't reach EduBridge right now. Check your connection and try again.", 0);
   }
 
   if (res.status === 204) return undefined as T;

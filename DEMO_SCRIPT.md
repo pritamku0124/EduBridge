@@ -1,59 +1,63 @@
-# LearnBridge: Hackathon Demo Script (about 5 minutes)
+# EduBridge: 3-minute demo script
 
-## Before the demo (10 minutes earlier)
+**Goal:** a judge understands **who** the learner is, **what blocks them**, and **what changes** within 3 minutes.
+Spend almost no time on the technology stack.
 
-1. Stop any running dev server, then build and start the production version:
+---
+
+## Before recording (about 15 minutes earlier)
+
+1. **Use demo mode for the recording.** It's reliable without Wi-Fi and doesn't spend your small free AI quota.
+   In `backend/.env`, put `#` in front of the `GEMINI_API_KEY` line and save.
+   The app will show a "Demo mode" banner. That's fine: you'll say so out loud (honesty is part of the pitch).
+2. Stop any running dev server, then run from the project root:
    ```powershell
    npm run build
    ```
    ```powershell
    npm start
    ```
-2. Open http://localhost:4000/api/health and check `"aiMode":"live"`. If it says `demo`, the demo still works with the prepared Microcontrollers pack. Just say "demo mode" when the banner appears.
-3. Log in once as `demo@learnbridge.test` / `learnbridge-demo-2026`, then log out.
-4. **Phone (optional, impressive):** connect it to the same Wi-Fi and open `http://<laptop-IPv4>:4000`, using the address from `ipconfig`.
-5. Have `samples/photosynthesis.pdf` ready in a file explorer window.
-6. Turn the laptop volume up for the audio.
+   Open http://localhost:4000 in a clean browser window, zoomed to 125% so text is readable on video.
+3. Log in as `demo@edubridge.test` / `edubridge-demo-2026`.
+4. **The before/after check can be taken only once per pack.** For every rehearsal, generate a **new** pack (step 2 below).
+5. **For audio, use a device with a Bangla voice** (most Android phones). If your laptop has none, skip "Listen" or show it on the phone.
+6. Have your **evidence slide** ready: the real output of `npm run evidence` from your learner trial.
+   If you have no trial results, use the "no trial yet" version of that line (see 2:15).
 
-## The story (say this)
+---
 
-> "Many students struggle not because the ideas are hard, but because the **language** is hard: dense English, technical words, long chapters. And everyone learns differently. LearnBridge lets a student upload any material and choose **exactly** how they want it explained, and it generates **only** that."
+## The script
 
-## Live walkthrough
-
-| # | Do | Say |
+| Time | Do | Say (in your own words) |
 |---|---|---|
-| 1 | Open the landing page and scroll a little | "A friendly, accessible learning space. This is Pip, our mascot." |
-| 2 | **Log in** as the demo student | "Asha is a student. Here's her dashboard: streak, XP, and her learning path." |
-| 3 | Click **Learn** → **Use sample text** → **Continue** | "She adds a chapter on microcontrollers. Look at how dense this textbook English is." Open *Preview the extracted text*. |
-| 4 | Select **Simple Explanation, Notes, Vocabulary** | "She picks only three formats. Not audio, not a quiz. Only what she wants." |
-| 5 | Click **Generate My Learning Experience** | "The backend calls the AI once per selected format, and only those." (about 5–15 s) |
-| 6 | In the Studio, point at the 3 sections | "Exactly three sections. Nothing she didn't ask for." |
-| 7 | Show the Simple Explanation steps and key terms | "Plain language, step by step, technical terms explained, and nothing invented beyond the source." |
-| 8 | In Vocabulary, press 🔊 on a word | "Pronunciation support for students learning in a second language." |
-| 9 | Click **Mark as completed** on a section | Pop-up: **+10 XP · First Lesson**. "XP only for genuine learning, decided by the server, once per activity." |
-| 10 | Go to **Dashboard** / **Progress** | "Her streak, XP, weekly activity and badges update. And missing a day never shames her." |
+| **0:00–0:20** | Landing page. Point at the English sentence in the example card. | "Meet Asha. She's an illustrative student, but a very common one. She studied in Bangla until class 12, and now her electronics course is entirely in English. She can understand the ideas. What stops her is sentences like this one." |
+| **0:20–0:40** | Learn → **Use sample text** → Continue. In **Explain it in**, choose **Bengali**. Select **Bridge** and click **Add Quiz**. Generate. | "She adds her chapter: a PDF, a photo of the page, or pasted text. She chooses the language she understands best, and the Bridge." *(Point at the banner:)* "We're in offline demo mode, so this is a prepared pack. With an AI key, any chapter works the same way." |
+| **0:40–1:00** | Step 1 card: scroll the original English, answer the 3 questions, **Save my answers**. | "First, a quick check on the original English, the way she'd normally have to study it. The answers stay hidden, so the second try is fair." |
+| **1:00–1:15** | Open the **Reading load** panel. | "This chapter scores 16 on the Flesch reading-ease scale: university level. The simple Bangla version halves the sentence length and has no very long sentences." |
+| **1:15–1:50** | Bridge row 2: tap **clock frequency** (the meaning appears). Press **Tab** to the next term and **Enter**. Optionally **Listen in Bengali**. Untick **Show the English original**, then tick it again. | "Every English paragraph has a simple Bangla version beside it. The hard English words stay. She taps one and sees what it means in Bangla, because her exam is in English and she still needs these words. It all works with a keyboard and a screen reader too." |
+| **1:50–2:15** | Scroll up: **I've studied. Check me again** → answer → see **Before → After**. Point at the honest note. | "Then the same three questions again. Here you see how the check works. We tell learners plainly that repeating questions can raise a score by itself." |
+| **2:15–2:35** | **Evidence slide** (real numbers from `npm run evidence`). | With a trial: "We tried this with *N* learners from Bangla-medium schools. Their average went from *X%* to *Y%*. It's a small, informal trial, not proof." Without one: "We haven't run a learner trial yet. The app records anonymous before/after scores so the next step can measure it properly." |
+| **2:35–2:55** | Quick cuts: a Bangla quiz question with English terms in brackets → the vocabulary card (English word, Bangla meaning) → Profile → Accessibility (large text, high contrast). | "What makes EduBridge different: it doesn't replace English, it bridges to it. Explanations come in your language, the exam's words are kept, simplicity is checked automatically, and the learner's original text is never changed by the AI." |
+| **2:55–3:00** | Back to the Bridge. | "EduBridge: your textbook is in English, and your understanding doesn't have to wait." |
 
-### Bonus (if time allows)
-
-- **Upload `photosynthesis.pdf`** → choose **Quiz + Audio** → take the quiz (instant feedback and explanations) → press **Play** on the audio, change the speed.
-- **Translation:** choose Translation → Hindi.
-- **Accessibility:** Profile → turn on *Larger text* and *High contrast*. Navigate with **Tab** to show the focus rings.
-- **Phone:** show the same account on the phone, with the bottom tab bar.
-
-## Questions judges may ask
-
-- **"Does it really only generate what's selected?"** Yes. The server receives the list of formats and calls only those generators (`backend/src/services/ai/index.ts`). Unselected formats are never requested.
-- **"What if the AI makes things up?"** The prompt tells the model to stay faithful to the source and to label extra examples. Every answer is validated against a schema before it's shown.
-- **"Can students cheat XP?"** No. The browser reports *answers*, not scores. The server grades them, and the database refuses duplicate rewards.
-- **"Privacy?"** Files are discarded after text extraction. Students can delete materials or their whole account. Keys stay on the server. Only synthetic demo data is used.
-- **"Offline or no key?"** Demo mode still works, and it's clearly labelled.
-- **"Accessibility?"** Keyboard navigation, screen-reader labels, AA contrast, larger-text, high-contrast and reduced-motion modes, and audio with transcripts.
+---
 
 ## If something goes wrong
 
 | Problem | Recovery |
 |---|---|
-| A section says "AI is very busy" | Press **Try again** on that section. The others are already there |
-| No internet | The Microcontrollers sample still works in demo mode |
-| The phone won't connect | Skip it, or use a phone hotspot (see README → "Open it on your phone") |
+| "You've already taken the 'before' check" | Generate a new pack (same steps). Each pack's check is one-time on purpose |
+| No Bangla voice on the laptop | Skip "Listen", or show it on a phone connected to the same Wi-Fi (see README) |
+| A live AI run says "today's free limit was reached" | Switch to demo mode (comment out the key, save, wait a second) |
+| The page looks cramped on video | Zoom the browser to 125% and hide the bookmarks bar |
+
+## Questions judges may ask
+
+- **"Isn't this just translation?"** No. Translation keeps the dense sentences and drops the English terms. The Bridge simplifies each paragraph,
+  keeps the English terms in brackets, and keeps the original visible, so the learner builds English skill instead of avoiding it.
+- **"What if the AI makes things up?"** The learner's original text never passes through the AI's answer: the AI returns explanations by paragraph number only.
+  Highlighted terms must exist in the paragraph. Copied or overlong sentences trigger a rewrite. We still don't fact-check, and we say so.
+- **"Does it work without internet?"** The built-in sample does, fully. New material needs the AI (see SUBMISSION.md → Limitations).
+- **"How do you know it helps?"** The before/after check and the reading-load measures. Our evidence and its limits are in SUBMISSION.md, section 5.
+- **"Privacy?"** Files are discarded after the text is extracted. Learners can delete everything. The evidence report is anonymous.
+  On Gemini's free tier, Google may use requests, so we advise against uploading private documents.

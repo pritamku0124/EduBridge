@@ -1,8 +1,8 @@
 {
-  "name": "learnbridge",
+  "name": "edubridge",
   "version": "0.1.0",
   "private": true,
-  "description": "LearnBridge - Understand Anything. Learn Your Way.",
+  "description": "EduBridge - Understand English textbooks in your own language.",
   "scripts": {
     "install:all": "npm install && npm install --prefix backend && npm install --prefix frontend",
     "env:setup": "node scripts/setup-env.js",
@@ -11,7 +11,11 @@
     "setup": "npm run install:all && npm run env:setup && npm run db:setup && npm run seed",
     "dev": "concurrently -n api,web -c green,cyan \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
     "build": "npm run build --prefix backend && npm run build --prefix frontend",
-    "start": "npm run start --prefix backend"
+    "start": "npm run start --prefix backend",
+    "evidence": "npm run evidence --prefix backend",
+    "evidence:all": "npm run evidence:all --prefix backend",
+    "test": "npm test --prefix backend",
+    "preflight": "npm run preflight --prefix backend"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

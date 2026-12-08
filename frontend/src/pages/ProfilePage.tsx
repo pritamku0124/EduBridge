@@ -98,7 +98,7 @@ export default function ProfilePage() {
               <select id="pref-lang" value={language} onChange={(e) => setLanguage(e.target.value)} className="w-full rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-base">
                 {LANGUAGES.map((l) => <option key={l}>{l}</option>)}
               </select>
-              <p className="mt-1 text-sm text-slate-600">Used as the default when you choose Translation.</p>
+              <p className="mt-1 text-sm text-slate-600">Used as the default for "Explain it in" when you choose formats.</p>
             </div>
           </Card>
 

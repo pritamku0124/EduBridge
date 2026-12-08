@@ -1,4 +1,4 @@
-// A sample textbook excerpt for demos and testing (synthetic, written for LearnBridge).
+// A sample textbook excerpt for demos and testing (synthetic, written for EduBridge).
 // Deliberately written in dense, technical English — the kind students struggle with.
 export const SAMPLE_MATERIAL = {
   title: "Microcontrollers: An Introduction",

@@ -1,5 +1,5 @@
-// Metadata for the seven learning formats: one place to change titles, icons and colors.
-import { BookA, Headphones, Languages, Lightbulb, ListChecks, NotebookPen, Shapes, type LucideIcon } from "lucide-react";
+// Metadata for the learning formats: one place to change titles, icons and colors.
+import { ArrowLeftRight, BookA, Headphones, Languages, Lightbulb, ListChecks, NotebookPen, Shapes, type LucideIcon } from "lucide-react";
 import type { OutputType } from "../types";
 
 export interface OutputOption {
@@ -11,6 +11,7 @@ export interface OutputOption {
 }
 
 export const OUTPUT_OPTIONS: OutputOption[] = [
+  { id: "bridge", title: "Bridge", description: "Your English text, paragraph by paragraph, beside a simple version in your language. Tap a word to see what it means.", icon: ArrowLeftRight, tone: "bg-indigo-100 text-indigo-700" },
   { id: "simple", title: "Simple Explanation", description: "Complicated ideas in clear, beginner-friendly language.", icon: Lightbulb, tone: "bg-amber-100 text-amber-700" },
   { id: "notes", title: "Notes", description: "Organized, structured notes that are easy to revise.", icon: NotebookPen, tone: "bg-sky-100 text-sky-700" },
   { id: "audio", title: "Audio", description: "Listen to the explanation read aloud.", icon: Headphones, tone: "bg-violet-100 text-violet-700" },

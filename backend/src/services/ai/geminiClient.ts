@@ -77,6 +77,10 @@ export async function generateWithGemini<S extends z.ZodType>(schema: S, task: s
         console.error("Gemini auth error:", err.status);
         throw new AiError("The AI key isn't working. The app owner should check GEMINI_API_KEY in backend/.env.", false);
       }
+      if (err.status === 429) {
+        // Logged so the app owner can tell "busy right now" from "daily free quota used up"
+        console.error("Gemini 429 (rate or quota limit):", err.message.slice(0, 300));
+      }
       if (err.status === 429) throw new AiError("The AI is busy, or today's free limit was reached. Please wait a moment and try again.", true);
       if (err.status === 503 || err.status === 502 || err.status === 504) {
         console.error(`Gemini busy (${err.status}) even after automatic retries`);

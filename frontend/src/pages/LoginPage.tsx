@@ -44,7 +44,7 @@ export default function LoginPage() {
         <Button type="submit" size="lg" className="w-full" loading={busy}>Log in</Button>
       </form>
       <p className="mt-6 text-center text-slate-600">
-        New to LearnBridge? <Link to="/signup" className="font-extrabold text-sky-700 underline">Create an account</Link>
+        New to EduBridge? <Link to="/signup" className="font-extrabold text-sky-700 underline">Create an account</Link>
       </p>
     </AuthLayout>
   );

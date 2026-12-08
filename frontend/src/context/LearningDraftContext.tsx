@@ -5,8 +5,10 @@ import type { LearningDraft, OutputType } from "../types";
 import type { MaterialSummary } from "../types/learning";
 import { sortOutputs } from "../utils/outputs";
 
-const STORAGE_KEY = "lb_draft_v2";
-const EMPTY: LearningDraft = { material: null, selected: [], language: "Hindi" };
+// v3: `language` now means "explain everything in this language" (it used to be only the
+// Translation target, defaulting to Hindi). A new key means old saved drafts are simply ignored.
+const STORAGE_KEY = "lb_draft_v3";
+const EMPTY: LearningDraft = { material: null, selected: [], language: "English" };
 
 function load(): LearningDraft {
   try {

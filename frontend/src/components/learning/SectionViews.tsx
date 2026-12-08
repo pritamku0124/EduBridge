@@ -2,11 +2,13 @@
 import { Lightbulb, Sparkles, Volume2 } from "lucide-react";
 import type { OutputType } from "../../types";
 import type {
-  AudioData, ExamplesData, NotesData, OutputDataMap, QuizData, SimpleData, TranslationData, VocabularyData,
+  AudioData, BridgeData, ExamplesData, NotesData, OutputDataMap, QuizData, SimpleData, TranslationData, VocabularyData,
 } from "../../types/learning";
 import { speak, speechSupported } from "../../utils/browser";
+import { langCode } from "../../utils/language";
 import { QuizPlayer } from "./QuizPlayer";
 import { AudioPlayer } from "./AudioPlayer";
+import { BridgeView } from "./BridgeView";
 
 function SimpleView({ data }: { data: SimpleData }) {
   return (
@@ -72,8 +74,8 @@ function NotesView({ data }: { data: NotesData }) {
   );
 }
 
-function AudioView({ data, onFinished }: { data: AudioData; onFinished?: () => void }) {
-  return <AudioPlayer text={data.script} onFinished={onFinished} />;
+function AudioView({ data, language, onFinished }: { data: AudioData; language: string; onFinished?: () => void }) {
+  return <AudioPlayer text={data.script} language={language} onFinished={onFinished} />;
 }
 
 function ExamplesView({ data }: { data: ExamplesData }) {
@@ -103,9 +105,11 @@ function VocabularyView({ data }: { data: VocabularyData }) {
         <article key={w.word} className="rounded-2xl border-2 border-slate-100 p-4">
           <div className="flex items-start gap-2">
             <div className="min-w-0 flex-1">
-              <h3 className="text-xl font-black text-rose-700">{w.word}</h3>
+              {/* The word itself is always English: it's the term the student must learn */}
+              <h3 lang="en" className="text-xl font-black text-rose-700">{w.word}</h3>
               <p className="text-sm text-slate-600">
-                {[w.partOfSpeech, w.pronunciation && `/${w.pronunciation}/`].filter(Boolean).join(" · ")}
+                {w.partOfSpeech}
+                {w.pronunciation && <>{w.partOfSpeech && " · "}<span lang="en">/{w.pronunciation}/</span></>}
               </p>
             </div>
             {speechSupported && (
@@ -116,7 +120,7 @@ function VocabularyView({ data }: { data: VocabularyData }) {
           </div>
           <p className="mt-2 font-bold">{w.simpleMeaning}</p>
           {w.explanation && <p className="mt-1 text-slate-700">{w.explanation}</p>}
-          {w.exampleSentence && <p className="mt-2 rounded-xl bg-slate-50 p-2 text-sm italic text-slate-700">“{w.exampleSentence}”</p>}
+          {w.exampleSentence && <p lang="en" className="mt-2 rounded-xl bg-slate-50 p-2 text-sm italic text-slate-700">“{w.exampleSentence}”</p>}
         </article>
       ))}
     </div>
@@ -133,29 +137,38 @@ function TranslationView({ data }: { data: TranslationData }) {
   );
 }
 
-/** The `lang` attribute helps screen readers and browsers pick the right voice and font. */
-function langCode(language: string): string {
-  const map: Record<string, string> = { Hindi: "hi", Bengali: "bn", Tamil: "ta", Telugu: "te", Marathi: "mr", Kannada: "kn", Spanish: "es", French: "fr", German: "de", Arabic: "ar", Portuguese: "pt", Chinese: "zh", Japanese: "ja", English: "en" };
-  return map[language] ?? "en";
-}
-
 interface SectionContentProps {
   type: OutputType;
   data: unknown;
+  /** The language the explaining sections were written in (see explainLanguage). */
+  language: string;
   onQuizComplete?: (answers: number[]) => void;
   quizResultNote?: string;
   onAudioFinished?: () => void;
 }
 
-export function SectionContent({ type, data, onQuizComplete, quizResultNote, onAudioFinished }: SectionContentProps) {
+export function SectionContent({ type, data, language, onQuizComplete, quizResultNote, onAudioFinished }: SectionContentProps) {
+  // Translation carries its own language; everything else is in the explaining language.
+  if (type === "translation") return <TranslationView data={data as TranslationData} />;
+  return <div lang={langCode(language)}>{explainingView(type, data, language, onQuizComplete, quizResultNote, onAudioFinished)}</div>;
+}
+
+function explainingView(
+  type: Exclude<OutputType, "translation">,
+  data: unknown,
+  language: string,
+  onQuizComplete?: (answers: number[]) => void,
+  quizResultNote?: string,
+  onAudioFinished?: () => void,
+) {
   switch (type) {
+    case "bridge": return <BridgeView data={data as BridgeData} language={language} />;
     case "simple": return <SimpleView data={data as SimpleData} />;
     case "notes": return <NotesView data={data as NotesData} />;
-    case "audio": return <AudioView data={data as AudioData} onFinished={onAudioFinished} />;
+    case "audio": return <AudioView data={data as AudioData} language={language} onFinished={onAudioFinished} />;
     case "examples": return <ExamplesView data={data as ExamplesData} />;
     case "quiz": return <QuizPlayer questions={(data as QuizData).questions} onComplete={(answers) => onQuizComplete?.(answers)} resultNote={quizResultNote} />;
     case "vocabulary": return <VocabularyView data={data as VocabularyData} />;
-    case "translation": return <TranslationView data={data as TranslationData} />;
   }
 }
 
@@ -163,6 +176,15 @@ export function SectionContent({ type, data, onQuizComplete, quizResultNote, onA
 export function sectionToText<K extends OutputType>(type: K, raw: unknown): string {
   const d = raw as OutputDataMap[K];
   switch (type) {
+    case "bridge": {
+      const b = d as BridgeData;
+      return b.paragraphs.map((p, i) => [
+        `PARAGRAPH ${i + 1}`,
+        `Original: ${p.original}`,
+        `Simple: ${p.plain}`,
+        ...p.terms.map((t) => `- ${t.term}: ${t.meaning}`),
+      ].join("\n")).join("\n\n") + (b.note ? `\n\nNote: ${b.note}` : "");
+    }
     case "simple": {
       const s = d as SimpleData;
       return [s.title, "", s.overview, "", ...s.steps.flatMap((x, i) => [`${i + 1}. ${x.heading}`, x.explanation, ""]), "Key terms:", ...s.keyTerms.map((t) => `- ${t.term}: ${t.meaning}`), "", `In short: ${s.summary}`].join("\n");

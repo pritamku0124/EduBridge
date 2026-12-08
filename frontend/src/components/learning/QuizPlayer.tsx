@@ -1,6 +1,6 @@
 // Plays a multiple-choice quiz: choose -> check -> feedback + explanation -> next -> final score.
 // Collects every answer so the server can grade the attempt (onComplete) and award XP fairly.
-import { useState } from "react";
+import { useId, useState } from "react";
 import { CheckCircle2, RotateCcw, XCircle } from "lucide-react";
 import type { QuizQuestion } from "../../types";
 import { Button } from "../common/Button";
@@ -23,6 +23,7 @@ export function QuizPlayer({ questions, onComplete, resultNote }: Props) {
   const [checked, setChecked] = useState(false);
   const [answers, setAnswers] = useState<number[]>([]);
   const [finished, setFinished] = useState(false);
+  const groupId = useId(); // unique radio-group names, even if two quizzes are on one page
 
   const q = questions[index];
   const isLast = index === questions.length - 1;
@@ -84,7 +85,9 @@ export function QuizPlayer({ questions, onComplete, resultNote }: Props) {
 
       <fieldset>
         <legend className="text-lg font-extrabold sm:text-xl">{q.question}</legend>
-        <div className="mt-4 grid gap-3" role="radiogroup" aria-label="Answer options">
+        {/* Native radio buttons: arrow keys, Space and screen readers work without custom code.
+            The round radio is visually hidden (still focusable); the card shows the state and the focus ring. */}
+        <div className="mt-4 grid gap-3">
           {q.options.map((opt, i) => {
             const isChoice = choice === i;
             const isAnswer = i === q.correctIndex;
@@ -92,22 +95,26 @@ export function QuizPlayer({ questions, onComplete, resultNote }: Props) {
             if (checked && isAnswer) style = "border-brand-500 bg-brand-50";
             else if (checked && isChoice) style = "border-red-400 bg-red-50";
             return (
-              <button
+              <label
                 key={i}
-                type="button"
-                role="radio"
-                aria-checked={isChoice}
-                disabled={checked}
-                onClick={() => setChoice(i)}
-                className={`flex items-center gap-3 rounded-2xl border-2 border-b-4 p-3.5 text-left font-semibold transition disabled:cursor-default ${style}`}
+                className={`flex items-center gap-3 rounded-2xl border-2 border-b-4 p-3.5 text-left font-semibold transition has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#1d6fd6] ${checked ? "cursor-default" : "cursor-pointer"} ${style}`}
               >
+                <input
+                  type="radio"
+                  name={`${groupId}-q${index}`}
+                  value={i}
+                  checked={isChoice}
+                  disabled={checked && !isChoice}
+                  onChange={() => { if (!checked) setChoice(i); }}
+                  className="sr-only"
+                />
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl border-2 border-slate-200 bg-white text-sm font-black" aria-hidden>
                   {LETTERS[i]}
                 </span>
                 <span className="flex-1">{opt}</span>
                 {checked && isAnswer && <span className="flex items-center gap-1 text-sm font-bold text-brand-700"><CheckCircle2 size={18} aria-hidden /> Correct answer</span>}
                 {checked && isChoice && !isAnswer && <span className="flex items-center gap-1 text-sm font-bold text-red-700"><XCircle size={18} aria-hidden /> Your answer</span>}
-              </button>
+              </label>
             );
           })}
         </div>

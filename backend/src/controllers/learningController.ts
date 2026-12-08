@@ -108,11 +108,16 @@ export async function retrySection(req: Request, res: Response) {
   const selected = parseJsonArray(session.selectedOutputs);
   if (!selected.includes(section)) throw new HttpError(400, "That format isn't part of this session.");
 
+  // Keep the retried section in the same language as the rest of the pack. Sessions saved before
+  // `explainLanguage` existed were explained in English; Translation always uses the chosen language.
+  const saved = readContent(session);
+  const language = section === "translation" ? saved.language : (saved.explainLanguage ?? "English");
+
   // Slow part (the AI call) happens OUTSIDE the transaction, so the database isn't locked while we wait
   const result = await generateSingleSection(
     section,
     { title: session.material.title, text: session.material.originalText },
-    readContent(session).language,
+    language,
   );
   // Then merge ONLY this section into the latest saved version
   const updated = await updateSessionAtomically(session.id, (content) => {

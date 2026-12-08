@@ -8,7 +8,7 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
   return (
     <div className="min-h-screen bg-gradient-to-b from-mint to-cream px-4 py-8">
       <div className="mx-auto max-w-md">
-        <Link to="/" aria-label="LearnBridge home"><Logo /></Link>
+        <Link to="/" aria-label="EduBridge home"><Logo /></Link>
         <main className="mt-8 rounded-3xl border-2 border-slate-100 bg-white p-6 shadow-lg sm:p-8">
           <div className="flex items-center gap-4">
             <Mascot mood="wave" size={72} />

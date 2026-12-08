@@ -2,7 +2,7 @@
 // The student picks ANY combination of formats. Only those are sent to the backend for generation.
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, FileImage, FileText, Sparkles, Type } from "lucide-react";
+import { AlertTriangle, FileImage, FileText, Languages, Sparkles, Type } from "lucide-react";
 import { Card } from "../components/common/Card";
 import { Button, ButtonLink } from "../components/common/Button";
 import { MascotTip } from "../components/common/Mascot";
@@ -42,8 +42,10 @@ export default function OutputSelectionPage() {
   useEffect(() => {
     if (appliedPrefs.current) return;
     appliedPrefs.current = true;
-    if (draft.selected.length === 0 && user?.preferredOutputs.length) setSelected(user.preferredOutputs);
-    if (user && user.preferredLanguage !== "English" && draft.language === "Hindi") setLanguage(user.preferredLanguage);
+    const fresh = draft.selected.length === 0;
+    if (fresh && user?.preferredOutputs.length) setSelected(user.preferredOutputs);
+    // A fresh draft starts in English; use the student's saved language instead, if they have one
+    if (fresh && user && user.preferredLanguage !== "English" && draft.language === "English") setLanguage(user.preferredLanguage);
   }, [draft.selected.length, draft.language, user, setSelected, setLanguage]);
 
   if (!draft.material || !hasSource) {
@@ -109,6 +111,24 @@ export default function OutputSelectionPage() {
         </details>
       </Card>
 
+      <Card className="mb-6 border-teal-200">
+        <label htmlFor="lang" className="flex items-center gap-2 text-lg font-black">
+          <Languages size={20} className="text-teal-700" aria-hidden /> Explain it in
+        </label>
+        <p id="lang-help" className="mt-1 text-slate-700">
+          Everything you choose below is written in this language. English technical terms stay in brackets, so you still learn the words used in class and exams.
+        </p>
+        <select
+          id="lang"
+          aria-describedby="lang-help"
+          value={draft.language}
+          onChange={(e) => setLanguage(e.target.value)}
+          className="mt-3 w-full rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-base font-semibold sm:w-72"
+        >
+          {LANGUAGES.map((l) => <option key={l}>{l}</option>)}
+        </select>
+      </Card>
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" role="group" aria-label="Learning formats">
         {OUTPUT_OPTIONS.map((option) => (
           <OutputCard
@@ -123,18 +143,20 @@ export default function OutputSelectionPage() {
         ))}
       </div>
 
-      {translating && (
-        <Card className="mt-4 animate-pop border-teal-200">
-          <label htmlFor="lang" className="block font-black">Translate into</label>
-          <select
-            id="lang"
-            value={draft.language}
-            onChange={(e) => setLanguage(e.target.value)}
-            className="mt-2 w-full rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-base font-semibold sm:w-72"
-          >
-            {LANGUAGES.map((l) => <option key={l}>{l}</option>)}
-          </select>
-        </Card>
+      {draft.selected.includes("bridge") && !draft.selected.includes("quiz") && (
+        <div className="mt-4 flex flex-col gap-3 rounded-2xl border-2 border-indigo-100 bg-indigo-50/60 p-3 sm:flex-row sm:items-center">
+          <p className="flex-1 font-semibold text-indigo-950">
+            Want to see how much the Bridge helps? Add the Quiz to get a quick 3-question check before and after you study.
+          </p>
+          <Button variant="secondary" size="sm" onClick={() => toggleOutput("quiz")}>Add Quiz</Button>
+        </div>
+      )}
+
+      {translating && draft.language === "English" && (
+        <p role="note" className="mt-4 flex gap-2 rounded-2xl bg-amber-50 p-3 font-semibold text-amber-900">
+          <AlertTriangle size={18} className="mt-0.5 shrink-0" aria-hidden />
+          Translation needs a language other than English. Choose one in "Explain it in" above.
+        </p>
       )}
 
       {error && <div ref={errorRef} tabIndex={-1} className="mt-6 outline-none"><Alert>{error} You can try again.</Alert></div>}
